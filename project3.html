@@ -1,0 +1,1456 @@
+<!doctype html>
+<html lang="uz">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Test (Random 20 ta)</title>
+  <style>
+    :root {
+      --bg:#0b1020; --card:#121a33; --muted:#a7b0d0; --text:#eef1ff;
+      --ok:#1fbf75; --bad:#ff4d4d; --accent:#6ea8fe; --line:rgba(255,255,255,.10);
+    }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial; background:linear-gradient(180deg,#0b1020,#070a14); color:var(--text);}
+    .wrap{max-width:980px;margin:0 auto;padding:24px;}
+    .top{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;}
+    h1{margin:0;font-size:20px;}
+    .meta{color:var(--muted);font-size:13px;}
+    .card{background:rgba(18,26,51,.92); border:1px solid var(--line); border-radius:16px; padding:16px; box-shadow:0 10px 30px rgba(0,0,0,.25);}
+    .row{display:flex;gap:12px;flex-wrap:wrap;align-items:center;}
+    button{
+      border:1px solid var(--line); background:rgba(255,255,255,.06); color:var(--text);
+      padding:10px 14px;border-radius:12px;cursor:pointer;font-weight:600;
+    }
+    button:hover{border-color:rgba(255,255,255,.22)}
+    button.primary{background:rgba(110,168,254,.20); border-color:rgba(110,168,254,.40)}
+    button.primary:hover{background:rgba(110,168,254,.28)}
+    button:disabled{opacity:.55; cursor:not-allowed}
+    .q{margin-top:14px}
+    .qhead{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+    .qtitle{font-size:16px;line-height:1.35;margin:0}
+    .badge{font-size:12px;color:var(--muted)}
+    .opts{margin-top:10px;display:grid;gap:10px}
+    .opt{padding:12px;border-radius:12px;border:1px solid var(--line); background:rgba(255,255,255,.04);}
+    .opt label{display:flex;gap:10px;cursor:pointer;align-items:flex-start}
+    .opt input{margin-top:2px}
+    .opt.correct{border-color:rgba(31,191,117,.55); background:rgba(31,191,117,.12)}
+    .opt.wrong{border-color:rgba(255,77,77,.55); background:rgba(255,77,77,.10)}
+    .hr{height:1px;background:var(--line); margin:14px 0}
+    .result{display:none;margin-top:14px;padding:14px;border-radius:14px;border:1px solid var(--line); background:rgba(255,255,255,.04)}
+    .result strong{font-size:16px}
+    .small{color:var(--muted);font-size:13px;line-height:1.4}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <h1>Axborot xavfsizligi testi</h1>
+        <div class="meta">Har safar <b>20 ta</b> savol tasodifiy tanlanadi • Offline ishlaydi</div>
+      </div>
+      <div class="row">
+        <button class="primary" id="btnStart">Boshlash / Qayta aralashtirish</button>
+        <button id="btnSubmit" disabled>Yakunlash</button>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:14px;">
+      <div class="row" style="justify-content:space-between;">
+        <div class="small" id="status">Boshlash tugmasini bosing.</div>
+        <div class="small" id="progress"></div>
+      </div>
+
+      <div class="hr"></div>
+
+      <div id="quiz"></div>
+
+      <div class="result" id="resultBox">
+        <strong id="resultTitle"></strong>
+        <div class="small" id="resultInfo" style="margin-top:6px;"></div>
+      </div>
+    </div>
+  </div>
+
+<script>
+const QUESTIONS = [
+{
+    question: "Axborot xavfsizligining asosiy 3 tamoyili qaysi?",
+    options: ["CIA: Maxfiylik, Butunlik, Mavjudlik", "DNS, DHCP, NAT", "TCP, UDP, ICMP", "HTML, CSS, JS"],
+    answer: 0
+  },
+  {
+    question: "Maxfiylik (Confidentiality) nimani anglatadi?",
+    options: ["Ma’lumotni faqat ruxsatli shaxslar ko‘rishi", "Ma’lumot har doim ishlashi", "Ma’lumot o‘zgarmasligi", "Kompyuter tez ishlashi"],
+    answer: 0
+  },
+  {
+    question: "Butunlik (Integrity) nimani anglatadi?",
+    options: ["Ma’lumot buzilmasdan, ruxsatsiz o‘zgarmasdan saqlanishi", "Internet tezligi oshishi", "Wi-Fi paroli kuchli bo‘lishi", "Elektr ta’minoti doimiy bo‘lishi"],
+    answer: 0
+  },
+  {
+    question: "Mavjudlik (Availability) nimani anglatadi?",
+    options: ["Xizmat/ma’lumot kerak paytda mavjud bo‘lishi", "Faqat admin kirishi", "Fayl hajmi kichik bo‘lishi", "Kompyuterda antivirus bo‘lishi"],
+    answer: 0
+  },
+  {
+    question: "Autentifikatsiya nima?",
+    options: ["Foydalanuvchini tekshirish (kimligini aniqlash)", "Ruxsat darajasini berish", "Ma’lumotni shifrlash", "Zaxira nusxa olish"],
+    answer: 0
+  },
+  {
+    question: "Avtorizatsiya nima?",
+    options: ["Tizimga kirgan foydalanuvchiga ruxsatlarni berish", "Parolni tekshirish", "Virusni o‘chirish", "Kabelni ulash"],
+    answer: 0
+  },
+  {
+    question: "2FA (Two-Factor Authentication) nimani oshiradi?",
+    options: ["Xavfsizlikni", "Internet tezligini", "Disk hajmini", "Monitor sifatini"],
+    answer: 0
+  },
+  {
+    question: "Quyidagilardan qaysi biri kuchli parolga mos?",
+    options: ["Sardorbek123", "12345678", "Qwerty", "N7!xQp@2vL#9"],
+    answer: 3
+  },
+  {
+    question: "Phishing nima?",
+    options: ["Soxta sahifa/xabar bilan ma’lumotni aldab olish", "Kompyuterni tezlashtirish", "Faylni arxivlash", "Tarmoqni sozlash"],
+    answer: 0
+  },
+  {
+    question: "Malware so‘zi nimani bildiradi?",
+    options: ["Zararli dastur", "Grafik dizayn", "Tarmoq kabeli", "Matn muharriri"],
+    answer: 0
+  },
+  {
+    question: "Ransomware nima qiladi?",
+    options: ["Fayllarni shifrlab, pul talab qiladi", "Internetni tezlashtiradi", "Printer ulaydi", "Windows yangilaydi"],
+    answer: 0
+  },
+  {
+    question: "Spyware nimaga mo‘ljallangan?",
+    options: ["Foydalanuvchini kuzatish, ma’lumot yig‘ish", "Kompyuterni himoya qilish", "Diskni formatlash", "Wi-Fi kuchaytirish"],
+    answer: 0
+  },
+  {
+    question: "Keylogger nima?",
+    options: ["Klaviatura bosishlarini yozib boruvchi zararli dastur", "Veb-kamera drayveri", "Brauzer plagin", "Grafik karta turi"],
+    answer: 0
+  },
+  {
+    question: "Antivirusning vazifasi qaysi?",
+    options: ["Zararli dasturlarni aniqlash va bartaraf etish", "Internetni bepul qilish", "CPU ni sovitish", "RAMni ko‘paytirish"],
+    answer: 0
+  },
+  {
+    question: "Firewall (tarmoq devori) nimani bajaradi?",
+    options: ["Tarmoq trafikini filtrlab himoya qiladi", "Monitor rangini sozlaydi", "Printer siyohini tekshiradi", "Faylni siqadi"],
+    answer: 0
+  },
+  {
+    question: "IDS nima?",
+    options: ["Hujumni aniqlash tizimi (Intrusion Detection System)", "Internet tarqatish qurilmasi", "Ma’lumot siqish algoritmi", "Operatsion tizim turi"],
+    answer: 0
+  },
+  {
+    question: "IPS nima?",
+    options: ["Hujumni aniqlab to‘suvchi tizim (Intrusion Prevention System)", "Kompyuter o‘yini", "Disk bo‘limi", "Grafik format"],
+    answer: 0
+  },
+  {
+    question: "DDoS hujumi nimaga qaratilgan?",
+    options: ["Xizmatni band qilib, ishlashini to‘xtatishga", "Parolni kuchaytirishga", "Faylni shifrlashga", "Wi-Fi ni sozlashga"],
+    answer: 0
+  },
+  {
+    question: "Shifrlash (encryption) nima?",
+    options: ["Ma’lumotni kalit bilan o‘qilmas ko‘rinishga keltirish", "Faylni o‘chirish", "Kompyuterni o‘chirish", "Diskni formatlash"],
+    answer: 0
+  },
+  {
+    question: "AES qanday turdagi shifrlash?",
+    options: ["Simmetrik", "Assimetrik", "Hash", "Steganografiya"],
+    answer: 0
+  },
+  {
+    question: "RSA qanday turdagi shifrlash?",
+    options: ["Simmetrik", "Assimetrik", "Hash", "Kodlash (encoding)"],
+    answer: 1
+  },
+  {
+    question: "Hash funksiyasi nimaga ishlatiladi?",
+    options: ["Ma’lumot yaxlitligini tekshirish, parol saqlash", "Internet tezligini oshirish", "Printer ulash", "Rasm chizish"],
+    answer: 0
+  },
+  {
+    question: "Quyidagilardan qaysi biri hash algoritm?",
+    options: ["SHA-256", "RSA", "AES", "TLS"],
+    answer: 0
+  },
+  {
+    question: "TLS/HTTPS nimani ta’minlaydi?",
+    options: ["Brauzer va server orasida shifrlangan aloqa", "Wi-Fi signalini kuchaytirish", "Diskni tezlashtirish", "Operatsion tizimni yangilash"],
+    answer: 0
+  },
+  {
+    question: "HTTPS odatda qaysi portdan foydalanadi?",
+    options: ["80", "443", "21", "25"],
+    answer: 1
+  },
+  {
+    question: "HTTP odatda qaysi portdan foydalanadi?",
+    options: ["80", "443", "53", "22"],
+    answer: 0
+  },
+  {
+    question: "SSH odatda qaysi port?",
+    options: ["22", "23", "80", "110"],
+    answer: 0
+  },
+  {
+    question: "FTP odatda qaysi port?",
+    options: ["21", "22", "25", "443"],
+    answer: 0
+  },
+  {
+    question: "DNS odatda qaysi portdan foydalanadi?",
+    options: ["53", "67", "68", "139"],
+    answer: 0
+  },
+  {
+    question: "DHCP server odatda qaysi portlardan foydalanadi?",
+    options: ["67/68", "53/53", "80/443", "20/21"],
+    answer: 0
+  },
+  {
+    question: "VPN nima uchun ishlatiladi?",
+    options: ["Shifrlangan tunnel orqali xavfsiz ulanish uchun", "CPU tezligini oshirish", "Diskni bo‘lish", "Faylni siqish"],
+    answer: 0
+  },
+  {
+    question: "Social engineering nima?",
+    options: ["Odamlarni aldab ma’lumot olish usuli", "Router sozlash", "Kod yozish", "Diskni formatlash"],
+    answer: 0
+  },
+  {
+    question: "Brute force hujumi nima?",
+    options: ["Parolni ko‘p variant bilan taxmin qilib topish", "Elektr uzib qo‘yish", "Faylni arxivlash", "Ekranni bloklash"],
+    answer: 0
+  },
+  {
+    question: "CAPTCHA nimaga yordam beradi?",
+    options: ["Botlarni cheklashga", "Internetni tezlashtirishga", "RAMni oshirishga", "Monitorni sozlashga"],
+    answer: 0
+  },
+  {
+    question: "Backup (zaxira nusxa) nima uchun kerak?",
+    options: ["Yo‘qotilgan ma’lumotni tiklash uchun", "Virus yaratish uchun", "Wi-Fi parolni almashtirish uchun", "Kompyuterni sovitish uchun"],
+    answer: 0
+  },
+  {
+    question: "Quyidagilardan qaysi biri ‘least privilege’ tamoyili?",
+    options: ["Eng kam ruxsat berish", "Hamma ruxsatni berish", "Parolsiz kirish", "Bir xil parol ishlatish"],
+    answer: 0
+  },
+  {
+    question: "‘Patch management’ nimani anglatadi?",
+    options: ["Tizim yangilanishlarini muntazam o‘rnatish", "Faylni ko‘chirish", "Printer sozlash", "Monitor rangini o‘zgartirish"],
+    answer: 0
+  },
+  {
+    question: "Zararlı linkni tekshirishning eng to‘g‘ri yo‘li qaysi?",
+    options: ["Linkni ochib ko‘rish", "Linkni tekshiruvchi servis/sandboxda tekshirish", "Do‘stga yuborish", "Hech narsa qilmaslik"],
+    answer: 1
+  },
+  {
+    question: "Informatikada bit nimani anglatadi?",
+    options: ["0 yoki 1", "8 bit", "1024 bit", "ASCII jadval"],
+    answer: 0
+  },
+  {
+    question: "1 bayt nechta bit?",
+    options: ["4", "8", "16", "32"],
+    answer: 1
+  },
+  {
+    question: "1 KB odatda nechta bayt deb olinadi?",
+    options: ["1000", "1024", "2048", "4096"],
+    answer: 1
+  },
+  {
+    question: "ASCII nimaga tegishli?",
+    options: ["Belgilar kodlash standarti", "Shifrlash algoritmi", "Operatsion tizim", "Router protokoli"],
+    answer: 0
+  },
+  {
+    question: "IP manzilning vazifasi?",
+    options: ["Tarmoqda qurilmani aniqlash (adreslash)", "Faylni siqish", "Parolni saqlash", "Grafik chizish"],
+    answer: 0
+  },
+  {
+    question: "IPv4 manzili uzunligi nechta bit?",
+    options: ["32", "64", "128", "16"],
+    answer: 0
+  },
+  {
+    question: "IPv6 manzili uzunligi nechta bit?",
+    options: ["32", "64", "128", "256"],
+    answer: 2
+  },
+  {
+    question: "MAC manzil nima?",
+    options: ["Tarmoq adapterining fizik manzili", "Internet provayder kodi", "DNS server nomi", "Fayl kengaytmasi"],
+    answer: 0
+  },
+  {
+    question: "Routerning vazifasi?",
+    options: ["Tarmoqlar orasida paketlarni yo‘naltirish", "Kompyuterda virus topish", "Faylni shifrlash", "Ekranni katta qilish"],
+    answer: 0
+  },
+  {
+    question: "Switchning vazifasi?",
+    options: ["LAN ichida MAC bo‘yicha uzatish", "Internetni shifrlash", "Wi-Fi parolni yaratish", "DNS yozuvini saqlash"],
+    answer: 0
+  },
+  {
+    question: "NAT nimaga kerak?",
+    options: ["Ichki IP’ni tashqi IP’ga tarjima qilish", "Faylni siqish", "Parolni yashirish", "Antivirus yangilash"],
+    answer: 0
+  },
+  {
+    question: "Private IPv4 diapazonlaridan qaysi biri to‘g‘ri?",
+    options: ["8.8.8.8", "192.168.0.0/16", "1.1.1.1", "100.64.0.0/10 faqat public"],
+    answer: 1
+  },
+  {
+    question: "Quyidagilardan qaysi biri private diapazon?",
+    options: ["172.16.0.0 – 172.31.255.255", "203.0.113.0/24", "8.8.4.4", "198.51.100.0/24"],
+    answer: 0
+  },
+  {
+    question: "DNS nima qiladi?",
+    options: ["Domen nomini IP manzilga tarjima qiladi", "IP’ni MAC’ga tarjima qiladi", "Parolni shifrlaydi", "Faylni zaxiralaydi"],
+    answer: 0
+  },
+  {
+    question: "ICMP nimaga ishlatiladi?",
+    options: ["Tarmoq diagnostikasi (ping/traceroute)", "Fayl uzatish", "Email yuborish", "Veb sahifa ko‘rish"],
+    answer: 0
+  },
+  {
+    question: "TCPning asosiy xususiyati qaysi?",
+    options: ["Ulanishli va ishonchli uzatish", "Ulanishsiz uzatish", "Faqat broadcast", "Faqat audio"],
+    answer: 0
+  },
+  {
+    question: "UDPning asosiy xususiyati qaysi?",
+    options: ["Ulanishsiz, tez, ishonchlilik kafolatsiz", "Ulanishli va ishonchli", "Faqat shifrlangan", "Faqat kabel orqali"],
+    answer: 0
+  },
+  {
+    question: "OSI modelida 7-qavat qaysi?",
+    options: ["Physical", "Network", "Transport", "Application"],
+    answer: 3
+  },
+  {
+    question: "OSI modelida Network qavati (3-qavat) protokoliga misol?",
+    options: ["IP", "TCP", "HTTP", "Ethernet"],
+    answer: 0
+  },
+  {
+    question: "Transport qavati protokollari qaysi?",
+    options: ["TCP va UDP", "IP va ICMP", "HTTP va HTTPS", "DNS va DHCP"],
+    answer: 0
+  },
+  {
+    question: "WPA2 nima?",
+    options: ["Wi-Fi xavfsizlik protokoli", "Email protokoli", "Fayl tizimi", "BIOS turi"],
+    answer: 0
+  },
+  {
+    question: "WEP haqida to‘g‘ri fikr qaysi?",
+    options: ["Eski va zaif, ishlatish tavsiya etilmaydi", "Eng kuchli himoya", "VPN turi", "Firewall turi"],
+    answer: 0
+  },
+  {
+    question: "‘Zero Trust’ yondashuvi nimani anglatadi?",
+    options: ["Hech narsaga avtomatik ishonmaslik, doim tekshirish", "Hamma ichki tarmoqqa ishonish", "Parolsiz ishlash", "Faqat antivirus yetarli"],
+    answer: 0
+  },
+  {
+    question: "Kerberos nima?",
+    options: ["Tarmoq autentifikatsiya protokoli", "Disk formatlash usuli", "Brauzer", "Rasm formati"],
+    answer: 0
+  },
+  {
+    question: "Biometrik autentifikatsiyaga misol?",
+    options: ["Barmoq izi", "Parol", "PIN", "Captcha"],
+    answer: 0
+  },
+  {
+    question: "PIN nimaga kiradi?",
+    options: ["Bilim omili (something you know)", "Ega bo‘lish omili", "Biometrik", "Shifrlash"],
+    answer: 0
+  },
+  {
+    question: "‘Something you have’ omiliga misol?",
+    options: ["Token/Authenticator app", "Parol", "Barmoq izi", "Yuz tanish"],
+    answer: 0
+  },
+  {
+    question: "MFA nimani anglatadi?",
+    options: ["Multi-Factor Authentication", "Main Firewall Access", "Memory File Allocation", "Multiple Format Adapter"],
+    answer: 0
+  },
+  {
+    question: "SQL Injection qaysi sohada hujum?",
+    options: ["Veb-ilova bazasiga so‘rov kiritib buzish", "Wi-Fi parol topish", "USB virus", "CPU overclock"],
+    answer: 0
+  },
+  {
+    question: "XSS (Cross-Site Scripting) nima?",
+    options: ["Sahifaga zararli skript joylash", "Parolni brute force", "DDoS", "Diskni shifrlash"],
+    answer: 0
+  },
+  {
+    question: "CSRF nima?",
+    options: ["Foydalanuvchini bilmasdan so‘rov yuborishga majbur qilish", "Wi-Fi signalni kuchaytirish", "Faylni arxivlash", "DNS server sozlash"],
+    answer: 0
+  },
+  {
+    question: "Vulnerability (zaiflik) nimani bildiradi?",
+    options: ["Tizimdagi kamchilik, hujumga yo‘l ochuvchi nuqta", "Qattiq disk turi", "Internet tarif", "Monitor pikseli"],
+    answer: 0
+  },
+  {
+    question: "Exploit nima?",
+    options: ["Zaiflikdan foydalanib hujum qilish kodi/usuli", "Antivirus yangilash", "Router modeli", "Fayl kengaytma"],
+    answer: 0
+  },
+  {
+    question: "Penetration testing nima?",
+    options: ["Ruxsat bilan tizimni sinab ko‘rib zaiflik topish", "Virus tarqatish", "Parol o‘g‘irlash", "DDoS qilish"],
+    answer: 0
+  },
+  {
+    question: "CVE nima?",
+    options: ["Zaifliklar identifikatori (Common Vulnerabilities and Exposures)", "Shifrlash algoritmi", "Router protokoli", "Fayl tizimi"],
+    answer: 0
+  },
+  {
+    question: "‘Principle of least privilege’ga mos holat?",
+    options: ["Userga faqat kerakli ruxsat berish", "Hammaga admin berish", "Parolsiz kirish", "Bitta parol hamma joyda"],
+    answer: 0
+  },
+  {
+    question: "Log monitoring nima uchun kerak?",
+    options: ["Shubhali faoliyatni aniqlash va tekshirish", "Kompyuterni tezlatish", "Printer ishlatish", "Faylni siqish"],
+    answer: 0
+  },
+  {
+    question: "SIEM nima?",
+    options: ["Xavfsizlik loglarini yig‘ish va tahlil qilish tizimi", "Wi-Fi router turi", "Matn muharriri", "O‘yin dvigateli"],
+    answer: 0
+  },
+  {
+    question: "‘Data Loss Prevention (DLP)’ nimaga qaratilgan?",
+    options: ["Ma’lumot sizib chiqishini oldini olish", "Internet tezligini oshirish", "Virus yaratish", "Kabelni ulash"],
+    answer: 0
+  },
+  {
+    question: "‘Encryption at rest’ nimani anglatadi?",
+    options: ["Saqlanayotgan ma’lumotni shifrlash", "Trafikni shifrlash", "Parolni hash qilish", "Keshni tozalash"],
+    answer: 0
+  },
+  {
+    question: "‘Encryption in transit’ nimani anglatadi?",
+    options: ["Uzatilayotgan ma’lumotni shifrlash", "Diskdagi faylni shifrlash", "RAMni oshirish", "Printer ulash"],
+    answer: 0
+  },
+  {
+    question: "Tarmoqda ‘sniffing’ nima?",
+    options: ["Paketlarni tutib tahlil qilish", "Diskni formatlash", "Faylni arxivlash", "Ekranni bloklash"],
+    answer: 0
+  },
+  {
+    question: "ARP spoofing nimaga olib kelishi mumkin?",
+    options: ["Man-in-the-Middle hujumi", "Disk hajmi oshishi", "CPU sovishi", "Wi-Fi tezlashishi"],
+    answer: 0
+  },
+  {
+    question: "MITM (Man-in-the-Middle) nima?",
+    options: ["Aloqa orasiga kirib, trafikni o‘qish/ozgartirish", "Diskni zaxiralash", "Kabelni ulash", "Printer sozlash"],
+    answer: 0
+  },
+  {
+    question: "VPN ishlatish MITM xavfini qanday kamaytiradi?",
+    options: ["Trafikni shifrlab tunnel qiladi", "MAC’ni o‘zgartiradi", "RAMni oshiradi", "DNSni o‘chiradi"],
+    answer: 0
+  },
+  {
+    question: "‘Password hashing’ uchun eng to‘g‘ri yondashuv qaysi?",
+    options: ["Salt bilan kuchli hash (masalan, bcrypt/argon2)", "Parolni oddiy text saqlash", "Parolni emailga yozish", "Parolni 123456 qilish"],
+    answer: 0
+  },
+  {
+    question: "‘Salt’ nima uchun ishlatiladi?",
+    options: ["Hashlarni bir xil bo‘lib qolishini oldini olish", "Internetni tezlatish", "Faylni siqish", "CPUni sovitish"],
+    answer: 0
+  },
+  {
+    question: "‘Rainbow table’ nimaga bog‘liq?",
+    options: ["Oldindan hisoblangan hashlar jadvali", "DNS jadvali", "ARP jadvali", "Routing jadvali"],
+    answer: 0
+  },
+  {
+    question: "Linuxda root foydalanuvchi nimani anglatadi?",
+    options: ["Eng yuqori huquqli admin", "Oddiy user", "Mehmon", "Antivirus"],
+    answer: 0
+  },
+  {
+    question: "Windowsda ‘Administrator’ nimani anglatadi?",
+    options: ["Tizimda eng yuqori ruxsatli hisob", "Oddiy user", "Brauzer", "Fayl formati"],
+    answer: 0
+  },
+  {
+    question: "‘Default password’ nega xavfli?",
+    options: ["Ko‘p odam biladi va oson topiladi", "Internetni sekinlashtiradi", "Diskni to‘ldiradi", "Monitorni buzadi"],
+    answer: 0
+  },
+  {
+    question: "Email spoofing nima?",
+    options: ["Soxta yuboruvchi manzili bilan email jo‘natish", "Emailni arxivlash", "Emailni o‘chirish", "Emailni shifrlash"],
+    answer: 0
+  },
+  {
+    question: "SPF/DKIM/DMARC nimaga yordam beradi?",
+    options: ["Email soxtalashtirishni kamaytirishga", "Wi-Fi tezligini oshirishga", "Diskni bo‘lishga", "CPUni sovitishga"],
+    answer: 0
+  },
+  {
+    question: "‘Access control’ nima?",
+    options: ["Kim nima qila olishini boshqarish", "Kompyuterni o‘chirish", "Faylni siqish", "Brauzerni yangilash"],
+    answer: 0
+  },
+  {
+    question: "RBAC nimani anglatadi?",
+    options: ["Role-Based Access Control", "Random Basic Access Cache", "Router Backup Access Control", "Real Binary Async Channel"],
+    answer: 0
+  },
+  {
+    question: "ACL nimani anglatadi?",
+    options: ["Access Control List", "Active Core Link", "Auto Cache Loader", "Analog Cable Line"],
+    answer: 0
+  },
+  {
+    question: "‘Confidential data’ga misol?",
+    options: ["Parol va shaxsiy ma’lumotlar", "Ob-havo", "Jadval dizayni", "O‘yin ballari"],
+    answer: 0
+  },
+  {
+    question: "‘Incident response’ nima?",
+    options: ["Hodisa (hujum)ga javob berish va tiklash jarayoni", "Faylni arxivlash", "Kompyuterni tezlatish", "Printer ulash"],
+    answer: 0
+  },
+  {
+    question: "‘Forensics’ (kompyuter kriminalistikasi) nima qiladi?",
+    options: ["Dalillarni tahlil qilib voqeani tiklaydi", "Internetni oshiradi", "Parolni kuchaytiradi", "Monitorni sozlaydi"],
+    answer: 0
+  },
+  {
+    question: "‘Sandbox’ nima?",
+    options: ["Xavfli faylni ajratilgan muhitda tekshirish", "Disk bo‘limi", "Router porti", "Klaviatura turi"],
+    answer: 0
+  },
+  {
+    question: "‘VLAN’ nima?",
+    options: ["Virtual LAN — tarmoqni mantiqiy bo‘lish", "Virus turi", "Shifrlash algoritmi", "Fayl formati"],
+    answer: 0
+  },
+  {
+    question: "‘802.1X’ nimaga tegishli?",
+    options: ["Tarmoq autentifikatsiyasi (port-based)", "Email shifrlash", "Disk formatlash", "Matn kodlash"],
+    answer: 0
+  },
+  {
+    question: "‘OAuth’ nimaga ishlatiladi?",
+    options: ["Token asosida avtorizatsiya (3-tomon login)", "Disk shifrlash", "DNS boshqarish", "Printer sozlash"],
+    answer: 0
+  },
+  {
+    question: "‘API key’ bilan bog‘liq xavfsizlik muammosi qaysi?",
+    options: ["Uni kodga ochiq joylab qo‘yish", "Uni uzun qilish", "Uni saqlash", "Uni ishlatish"],
+    answer: 0
+  },
+  {
+    question: "‘Least privilege’ amalda nimani talab qiladi?",
+    options: ["Kerak bo‘lmagan servis/portlarni yopish va ruxsatni kamaytirish", "Hammasini yoqib qo‘yish", "Parolni o‘chirib qo‘yish", "Firewallni o‘chirib qo‘yish"],
+    answer: 0
+  },
+  {
+    question: "‘Default deny’ qoidasining ma’nosi?",
+    options: ["Avval hammasini bloklab, keraklisini ruxsat berish", "Avval hammasiga ruxsat berish", "Parolsiz kirish", "DNSni o‘chirib qo‘yish"],
+    answer: 0
+  },
+  {
+    question: "‘Port scanning’ nima?",
+    options: ["Ochik portlarni aniqlash jarayoni", "Diskni bo‘lish", "Rasm chizish", "Matn tahrirlash"],
+    answer: 0
+  },
+  {
+    question: "‘Vulnerability scanning’ nima?",
+    options: ["Zaifliklarni avtomatik tekshirish", "Parolni yaratish", "Wi-Fi tezligini oshirish", "Email yuborish"],
+    answer: 0
+  },
+  {
+    question: "Kompyuterda RAM nima?",
+    options: ["Operativ xotira", "Doimiy xotira", "Video karta", "Tarmoq kabeli"],
+    answer: 0
+  },
+  {
+    question: "ROM nima?",
+    options: ["Doimiy xotira (faqat o‘qish)", "Operativ xotira", "Veb protokol", "Disk bo‘limi"],
+    answer: 0
+  },
+  {
+    question: "CPU nima?",
+    options: ["Markaziy protsessor", "Qattiq disk", "Operativ tizim", "Router"],
+    answer: 0
+  },
+  {
+    question: "Operatsion tizimga misol?",
+    options: ["Windows", "HTML", "TCP", "SQL"],
+    answer: 0
+  },
+  {
+    question: "Fayl kengaytmasi .pdf nimani bildiradi?",
+    options: ["Portable Document Format", "Python Data File", "Private Disk Format", "Program Debug Flag"],
+    answer: 0
+  },
+  {
+    question: "Kompyuter tarmog‘ida topologiya deganda nima tushuniladi?",
+    options: ["Qurilmalar ulanish sxemasi", "Parol uzunligi", "CPU modeli", "Fayl turi"],
+    answer: 0
+  },
+  {
+    question: "Star topologiyaning markaziy qurilmasi ko‘pincha nima?",
+    options: ["Switch yoki hub", "Printer", "Monitor", "Scanner"],
+    answer: 0
+  },
+  {
+    question: "‘Backup’ turlaridan qaysi biri faqat o‘zgarishni saqlaydi?",
+    options: ["Differential backup", "Incremental backup", "Full backup", "Manual backup"],
+    answer: 1
+  },
+  {
+    question: "‘Full backup’ nimani anglatadi?",
+    options: ["Barcha ma’lumotni to‘liq nusxalash", "Faqat yangi fayllarni", "Faqat o‘chirilgan fayllarni", "Faqat parollarni"],
+    answer: 0
+  },
+  {
+    question: "Fayl tizimiga misol?",
+    options: ["NTFS", "TCP", "DNS", "HTML"],
+    answer: 0
+  },
+  {
+    question: "‘Operating system hardening’ nima?",
+    options: ["Tizimni xavfsiz sozlash (keraksiz xizmatlarni o‘chirish, yangilash)", "Diskni formatlash", "Wi-Fi parolni o‘chirish", "Monitor yorqinligini oshirish"],
+    answer: 0
+  },
+  {
+    question: "Quyidagilardan qaysi biri ‘log’ga misol?",
+    options: ["Authentication attempts yozuvi", "Fayl nomi", "Monitor ruxsati", "Klaviatura turi"],
+    answer: 0
+  },
+  {
+    question: "‘Data classification’ nima?",
+    options: ["Ma’lumotni darajalarga ajratish (public/confidential)", "Diskni bo‘lish", "Email yuborish", "Router yangilash"],
+    answer: 0
+  },
+  {
+    question: "‘Public key’ kriptografiyada nimaga ishlatiladi?",
+    options: ["Shifrlash yoki imzoni tekshirish uchun", "Diskni formatlash uchun", "RAMni oshirish uchun", "Wi-Fi signalni kuchaytirish uchun"],
+    answer: 0
+  },
+  {
+    question: "‘Private key’ kriptografiyada nimaga ishlatiladi?",
+    options: ["Deshifrlash yoki raqamli imzo qo‘yish uchun", "DNS yozuvi uchun", "Port ochish uchun", "Arxivlash uchun"],
+    answer: 0
+  },
+{
+    question: "Raqamli imzo (digital signature) asosan nimani ta’minlaydi?",
+    options: ["Maxfiylikni", "Yaxlitlik va inkor etib bo‘lmaslikni", "Internet tezligini", "Zaxira nusxani"],
+    answer: 1
+  },
+  {
+    question: "Raqamli imzoda odatda qaysi kalit bilan imzo qo‘yiladi?",
+    options: ["Public key", "Private key", "Session key", "Wi-Fi key"],
+    answer: 1
+  },
+  {
+    question: "Raqamli imzoni tekshirish uchun qaysi kalit ishlatiladi?",
+    options: ["Private key", "Public key", "Disk key", "Token key"],
+    answer: 1
+  },
+  {
+    question: "‘Non-repudiation’ (inkor etib bo‘lmaslik) nimani anglatadi?",
+    options: ["Muallif keyin inkor qila olmasligi", "Fayl o‘chmasligi", "Internet uzilmasligi", "Parol esdan chiqmasligi"],
+    answer: 0
+  },
+  {
+    question: "‘Confidentiality’ni oshirish uchun eng mos chora?",
+    options: ["Shifrlash", "Ping qilish", "Diskni defrag qilish", "Monitor yorqinligini oshirish"],
+    answer: 0
+  },
+  {
+    question: "‘Integrity’ni tekshirishga misol qaysi?",
+    options: ["Hash (SHA-256) orqali tekshirish", "VPN yoqish", "Wi-Fi nomini o‘zgartirish", "RAM tozalash"],
+    answer: 0
+  },
+  {
+    question: "MFA’da ‘biometrik’ omilga misol qaysi?",
+    options: ["Parol", "PIN", "Yuz tanish/Fingerprint", "Captcha"],
+    answer: 2
+  },
+  {
+    question: "Password manager dasturlarining foydasi nimada?",
+    options: ["Bitta kuchli master parol bilan boshqalarni saqlash", "Parolni hamma bilan ulashish", "Internetni tezlatish", "Diskni bo‘lish"],
+    answer: 0
+  },
+  {
+    question: "‘Credential stuffing’ nima?",
+    options: ["Eski parollar ro‘yxatini boshqa saytda sinab ko‘rish", "Wi-Fi signalini kuchaytirish", "Diskni formatlash", "Email jo‘natish"],
+    answer: 0
+  },
+  {
+    question: "‘Password reuse’ (parolni qayta ishlatish) nega xavfli?",
+    options: ["Bitta sayt buzilsa, boshqalari ham xavfga tushadi", "Internet uziladi", "Monitor buziladi", "CPU isiydi"],
+    answer: 0
+  },
+  {
+    question: "Quyidagilardan qaysi biri ‘social engineering’ga misol?",
+    options: ["Soxta qo‘ng‘iroq qilib SMS kodni so‘rash", "AES shifrlash", "Firewall qo‘yish", "Diskni klonlash"],
+    answer: 0
+  },
+  {
+    question: "‘Vishing’ nima?",
+    options: ["Telefon qo‘ng‘iroqlari orqali phishing", "Wi-Fi shifrlash", "Virusni o‘chirish", "Video montaj"],
+    answer: 0
+  },
+  {
+    question: "‘Smishing’ nima?",
+    options: ["SMS orqali phishing", "Email orqali phishing", "DNS hujumi", "Disk hujumi"],
+    answer: 0
+  },
+  {
+    question: "Quyidagilardan qaysi biri ‘malvertising’?",
+    options: ["Zararli reklama orqali zararli sahifaga yo‘naltirish", "Printer reklama", "Disk reklama", "RAM reklama"],
+    answer: 0
+  },
+  {
+    question: "‘Drive-by download’ nimani anglatadi?",
+    options: ["Sahifaga kirish bilan yashirincha yuklab olish", "USBdan yuklash", "Faylni qo‘lda yuklash", "Emailni o‘chirish"],
+    answer: 0
+  },
+  {
+    question: "‘Zero-day’ zaiflik nima?",
+    options: ["Hech kim bilmaydigan, patch chiqmagan zaiflik", "0 soat ishlaydigan PC", "Disk 0 bo‘limi", "0 port"],
+    answer: 0
+  },
+  {
+    question: "Patch chiqmaguncha ‘mitigation’ nima bo‘lishi mumkin?",
+    options: ["WAF/Firewall qoidalari bilan vaqtincha himoya", "Parolni o‘chirish", "Tizimni internetga ochib qo‘yish", "Antivirusni o‘chirish"],
+    answer: 0
+  },
+  {
+    question: "WAF nimani himoya qiladi?",
+    options: ["Veb ilova (HTTP/HTTPS) qatlamini", "Printer", "Monitor", "CPU"],
+    answer: 0
+  },
+  {
+    question: "‘Brute force’ni kamaytirishning eng yaxshi yo‘li qaysi?",
+    options: ["Rate limit + account lockout + MFA", "Parolni qisqartirish", "Parolni public qilish", "Firewallni o‘chirish"],
+    answer: 0
+  },
+  {
+    question: "‘Account lockout’ nima uchun kerak?",
+    options: ["Ko‘p xato urinishdan keyin vaqtincha bloklash", "Diskni bloklash", "Monitorni bloklash", "Internetni bloklash"],
+    answer: 0
+  },
+  {
+    question: "‘Least privilege’ga eng mos misol?",
+    options: ["Userga faqat kerakli papkaga ruxsat berish", "Userga admin berish", "Hammani root qilish", "Parolsiz kirish"],
+    answer: 0
+  },
+  {
+    question: "‘Separation of duties’ nimani anglatadi?",
+    options: ["Muhim ishlar bir odamga to‘liq topshirilmasligi", "Bitta odam hammasini qiladi", "Hamma parolni biladi", "Hamma admin bo‘ladi"],
+    answer: 0
+  },
+  {
+    question: "‘Defense in depth’ nimani bildiradi?",
+    options: ["Ko‘p qatlamli himoya (antivirus+firewall+MFA...) ", "Faqat antivirus", "Faqat parol", "Faqat VPN"],
+    answer: 0
+  },
+  {
+    question: "‘Endpoint’ nimaga misol?",
+    options: ["Kompyuter/telefon kabi yakuniy qurilma", "DNS server", "Router kabeli", "HTML fayl"],
+    answer: 0
+  },
+  {
+    question: "EDR nimani anglatadi?",
+    options: ["Endpoint Detection and Response", "Email Data Router", "Encrypted Disk Recovery", "External DNS Relay"],
+    answer: 0
+  },
+  {
+    question: "‘Quarantine’ antivirusda nimani anglatadi?",
+    options: ["Shubhali faylni ajratib qo‘yish", "Diskni formatlash", "Internetni o‘chirish", "RAMni tozalash"],
+    answer: 0
+  },
+  {
+    question: "‘Whitelisting’ (allowlist) nima?",
+    options: ["Faqat ruxsat berilgan dasturlarga ishlashga ruxsat", "Hamma narsani ruxsat", "Hammani bloklash", "Parolsiz kirish"],
+    answer: 0
+  },
+  {
+    question: "‘Blacklisting’ (denylist) nima?",
+    options: ["Ma’lum zararli narsalarni bloklash ro‘yxati", "Faqat yaxshilar ro‘yxati", "DNS jadval", "ARP jadval"],
+    answer: 0
+  },
+  {
+    question: "‘Data exfiltration’ nimani anglatadi?",
+    options: ["Ma’lumotni yashirincha tashqariga chiqarish", "Ma’lumotni zaxiralash", "Ma’lumotni siqish", "Ma’lumotni chop etish"],
+    answer: 0
+  },
+  {
+    question: "‘Insider threat’ nima?",
+    options: ["Ichki xodim/foydalanuvchidan keladigan xavf", "Faqat tashqi hacker", "Faqat virus", "Faqat DDoS"],
+    answer: 0
+  },
+  {
+    question: "‘Principle of least privilege’ qaysi xavfni kamaytiradi?",
+    options: ["Account buzilganda zarar ko‘lamini", "Internet narxini", "Monitor rangini", "Klaviatura shovqinini"],
+    answer: 0
+  },
+  {
+    question: "Quyidagilardan qaysi biri ‘physical security’ga kiradi?",
+    options: ["Server xonasiga kirishni cheklash", "AES ishlatish", "HTTPS yoqish", "SQL yozish"],
+    answer: 0
+  },
+  {
+    question: "‘Tailgating’ nima?",
+    options: ["Ruxsatsiz kishi eshikdan ortidan kirib ketishi", "Email yuborish", "DNS hujumi", "Wi-Fi sozlash"],
+    answer: 0
+  },
+  {
+    question: "‘Shoulder surfing’ nima?",
+    options: ["Ekranga qarab parolni ko‘rib olish", "Diskni ko‘chirish", "Faylni siqish", "Internetni oshirish"],
+    answer: 0
+  },
+  {
+    question: "‘Data masking’ nimaga o‘xshaydi?",
+    options: ["Ma’lumotni qisman yashirish (****) ", "Faylni o‘chirish", "Diskni formatlash", "Wi-Fi yoqish"],
+    answer: 0
+  },
+  {
+    question: "‘Tokenization’ nimani anglatadi?",
+    options: ["Haqiqiy ma’lumot o‘rniga token bilan almashtirish", "Diskni token qilish", "Router token", "HTML token"],
+    answer: 0
+  },
+  {
+    question: "‘PII’ nimani bildiradi?",
+    options: ["Shaxsni aniqlovchi ma’lumotlar", "Printer interfeysi", "Program input", "Public internet info"],
+    answer: 0
+  },
+  {
+    question: "‘GDPR’ nimaga tegishli?",
+    options: ["Shaxsiy ma’lumotlarni himoya qilish reglamenti", "Wi-Fi protokol", "Shifrlash algoritmi", "Fayl formati"],
+    answer: 0
+  },
+  {
+    question: "‘CIA triad’ ichida qaysi biri yo‘q?",
+    options: ["Confidentiality", "Integrity", "Availability", "Velocity"],
+    answer: 3
+  },
+  {
+    question: "Quyidagilardan qaysi biri ‘symmetric encryption’ afzalligi?",
+    options: ["Tez ishlaydi", "Kalit tarqatish oson", "Hech kalit kerak emas", "Faqat imzo uchun"],
+    answer: 0
+  },
+  {
+    question: "Assimetrik shifrlashning kamchiligi ko‘pincha qaysi?",
+    options: ["Sezilarli sekinroq", "Hech kalit kerak emas", "Foydasiz", "Hash bo‘lib qoladi"],
+    answer: 0
+  },
+  {
+    question: "TLS sessiya kaliti odatda qaysi turda bo‘ladi?",
+    options: ["Simmetrik", "Assimetrik", "Hash", "Stegano"],
+    answer: 0
+  },
+  {
+    question: "‘Key exchange’ga misol?",
+    options: ["Diffie-Hellman", "MD5", "Base64", "ARP"],
+    answer: 0
+  },
+  {
+    question: "Base64 nima?",
+    options: ["Kodlash (encoding), shifrlash emas", "Simmetrik shifrlash", "Hash", "Firewall"],
+    answer: 0
+  },
+  {
+    question: "Quyidagilardan qaysi biri ‘encoding’ga misol?",
+    options: ["Base64", "AES", "RSA", "SHA-256"],
+    answer: 0
+  },
+  {
+    question: "Steganografiya nima?",
+    options: ["Ma’lumotni boshqa fayl ichiga yashirish", "Ma’lumotni hash qilish", "Ma’lumotni formatlash", "Tarmoqni segmentlash"],
+    answer: 0
+  },
+  {
+    question: "‘Password policy’ga mos talab qaysi?",
+    options: ["Minimal uzunlik va murakkablik talabi", "Hamma bir xil parol", "Parolsiz kirish", "Parolni chatga yuborish"],
+    answer: 0
+  },
+  {
+    question: "Kiberxavfsizlikda ‘attack surface’ nima?",
+    options: ["Hujum bo‘lishi mumkin bo‘lgan barcha kirish nuqtalari", "Monitor o‘lchami", "Kabel uzunligi", "Disk hajmi"],
+    answer: 0
+  },
+  {
+    question: "‘Threat’ nima?",
+    options: ["Xavf tug‘diruvchi omil/voqealik", "Kompyuter modeli", "Fayl formati", "Internet kabeli"],
+    answer: 0
+  },
+  {
+    question: "‘Risk’ nimani bildiradi?",
+    options: ["Tahdid × zaiflik natijasida zarar ehtimoli", "Fayl hajmi", "CPU tezligi", "Monitor ruxsati"],
+    answer: 0
+  },
+  {
+    question: "‘Mitigation’ nimani anglatadi?",
+    options: ["Xavfni kamaytirish choralari", "Xavfni oshirish", "Diskni formatlash", "Email yuborish"],
+    answer: 0
+  },
+  {
+    question: "‘Asset’ (axborot aktivlari)ga misol?",
+    options: ["Ma’lumotlar bazasi va server", "Kompyuter o‘yini", "Monitor rangi", "Kursor tezligi"],
+    answer: 0
+  },
+  {
+    question: "‘Security audit’ nima?",
+    options: ["Xavfsizlik holatini tekshirish va baholash", "Virus yaratish", "DDoS qilish", "Parol o‘g‘irlash"],
+    answer: 0
+  },
+  {
+    question: "‘Compliance’ nimani anglatadi?",
+    options: ["Qonun/standart talablariga moslik", "Internet tezligi", "Disk bo‘limi", "Rasm formati"],
+    answer: 0
+  },
+  {
+    question: "Nmap asosan nimaga ishlatiladi?",
+    options: ["Port scanning va tarmoq aniqlash", "Rasm tahrirlash", "Video montaj", "Matn yozish"],
+    answer: 0
+  },
+  {
+    question: "Wireshark asosan nimaga ishlatiladi?",
+    options: ["Tarmoq paketlarini tahlil qilish", "Disk formatlash", "CPU test", "Antivirus yangilash"],
+    answer: 0
+  },
+  {
+    question: "‘Ping’ buyruği nimani tekshiradi?",
+    options: ["Aloqa mavjudligini (ICMP echo)", "Parolni", "Disk hajmini", "Rasm sifatini"],
+    answer: 0
+  },
+  {
+    question: "‘Traceroute’ nimani ko‘rsatadi?",
+    options: ["Paket yo‘lini (hoplar)", "MAC manzilni", "Parolni", "Fayl hajmini"],
+    answer: 0
+  },
+  {
+    question: "LAN nimani anglatadi?",
+    options: ["Local Area Network", "Large Access Node", "Logical ARP Network", "Link and Node"],
+    answer: 0
+  },
+  {
+    question: "WAN nimani anglatadi?",
+    options: ["Wide Area Network", "Wireless Admin Node", "Web Access Name", "Wired Area Network"],
+    answer: 0
+  },
+  {
+    question: "‘Subnet mask’ nima uchun kerak?",
+    options: ["Tarmoq va host qismini ajratish uchun", "Parolni yashirish", "DNSni o‘chirish", "CPUni sovitish"],
+    answer: 0
+  },
+  {
+    question: "255.255.255.0 maska CIDRda qanday?",
+    options: ["/16", "/24", "/32", "/8"],
+    answer: 1
+  },
+  {
+    question: "192.168.1.0/24 tarmoqda hostlar soni nechta?",
+    options: ["254", "256", "128", "1024"],
+    answer: 0
+  },
+  {
+    question: "‘Default gateway’ nima?",
+    options: ["Boshqa tarmoqqa chiqish uchun router manzili", "DNS server", "MAC manzil", "CPU modeli"],
+    answer: 0
+  },
+  {
+    question: "DNS server manzili nimaga kerak?",
+    options: ["Domenni IP ga tarjima qilish uchun", "Parolni topish", "Diskni formatlash", "VPN yaratish"],
+    answer: 0
+  },
+  {
+    question: "DHCP nimani avtomatik beradi?",
+    options: ["IP manzil, maska, gateway, DNS", "Parol, login", "CPU, RAM", "Monitor ruxsatini"],
+    answer: 0
+  },
+  {
+    question: "‘Static IP’ nimani anglatadi?",
+    options: ["Qo‘lda berilgan, o‘zgarmaydigan IP", "Har safar o‘zgaradigan IP", "MAC manzil", "DNS nom"],
+    answer: 0
+  },
+  {
+    question: "‘Dynamic IP’ nimani anglatadi?",
+    options: ["DHCP orqali o‘zgarib turadigan IP", "Doimiy IP", "Disk bo‘limi", "Fayl turi"],
+    answer: 0
+  },
+  {
+    question: "TCP 3-way handshake bosqichlari qaysi?",
+    options: ["SYN, SYN-ACK, ACK", "HELLO, OK, BYE", "GET, POST, ACK", "PING, PONG, ACK"],
+    answer: 0
+  },
+  {
+    question: "Telnet nega xavfli?",
+    options: ["Shifrlanmagan (plaintext) uzatadi", "Eng kuchli shifrlash", "VPN ichida ishlaydi", "Faqat lokal ishlaydi"],
+    answer: 0
+  },
+  {
+    question: "Telnet odatda qaysi port?",
+    options: ["23", "22", "80", "443"],
+    answer: 0
+  },
+  {
+    question: "SMTP odatda qaysi port?",
+    options: ["25", "110", "143", "53"],
+    answer: 0
+  },
+  {
+    question: "IMAP odatda qaysi port?",
+    options: ["110", "143", "25", "3389"],
+    answer: 1
+  },
+  {
+    question: "POP3 odatda qaysi port?",
+    options: ["110", "143", "53", "21"],
+    answer: 0
+  },
+  {
+    question: "‘Credential’ nimani anglatadi?",
+    options: ["Login/parol yoki token kabi kirish ma’lumoti", "Monitor modeli", "Disk hajmi", "Wi-Fi kanal"],
+    answer: 0
+  },
+  {
+    question: "‘Session’ vebda nimani bildiradi?",
+    options: ["Foydalanuvchi ulanishining vaqtinchalik holati", "Disk bo‘limi", "IP manzil turi", "Kabel turi"],
+    answer: 0
+  },
+  {
+    question: "Cookie nima uchun ishlatiladi?",
+    options: ["Sessiya va sozlamalarni saqlash uchun", "Diskni formatlash", "Antivirus yangilash", "Wi-Fi signalni oshirish"],
+    answer: 0
+  },
+  {
+    question: "Secure cookie uchun eng muhim flaglar qaysi?",
+    options: ["Secure va HttpOnly", "Public va Private", "Fast va Slow", "Ping va Pong"],
+    answer: 0
+  },
+  {
+    question: "‘HttpOnly’ flag nimani kamaytiradi?",
+    options: ["XSS orqali cookie o‘g‘irlanishini", "DDoSni", "ARP spoofingni", "DNSni"],
+    answer: 0
+  },
+  {
+    question: "‘Secure’ flag nimani talab qiladi?",
+    options: ["Cookie faqat HTTPS orqali yuborilsin", "Cookie faqat HTTP", "Cookie faqat DNS", "Cookie faqat local"],
+    answer: 0
+  },
+  {
+    question: "Passwordni plaintext saqlash nega yomon?",
+    options: ["O‘g‘irlansa darhol ochiladi", "Tez ishlaydi", "Hash shart emas", "Hech xavf yo‘q"],
+    answer: 0
+  },
+  {
+    question: "Quyidagilardan qaysi biri kuchli parol siyosatiga mos?",
+    options: ["Har 3 oyda majburiy 123456", "Unikal va uzun, MFA bilan", "Hammasi bir xil parol", "Parolni varaqga yozib qo‘yish"],
+    answer: 1
+  },
+  {
+    question: "‘Security awareness’ trening maqsadi?",
+    options: ["Xodimlarni phishing va xavflardan ogohlantirish", "CPUni tezlatish", "Diskni bo‘lish", "Grafika yaratish"],
+    answer: 0
+  },
+  {
+    question: "‘Incident’ misoli qaysi?",
+    options: ["Account buzilishi", "Monitor yorqinligi", "Printer qog‘ozi", "Sichqoncha batareyasi"],
+    answer: 0
+  },
+  {
+    question: "‘Containment’ incident response’da nimani anglatadi?",
+    options: ["Hujumni tarqalishini to‘xtatish", "Faylni arxivlash", "Wi-Fi nomini o‘zgartirish", "Rasmni tahrirlash"],
+    answer: 0
+  },
+  {
+    question: "‘Eradication’ bosqichi nimaga qaratilgan?",
+    options: ["Zararli sababni yo‘q qilish (malware/zaiflik)", "Hisobot yozish", "Internet tezlatish", "Diskni bo‘lish"],
+    answer: 0
+  },
+  {
+    question: "‘Recovery’ bosqichi nimaga qaratilgan?",
+    options: ["Xizmatlarni tiklash va normal ishlashga qaytarish", "Parolni tarqatish", "Virus yaratish", "DDoS qilish"],
+    answer: 0
+  },
+  {
+    question: "‘Post-incident review’ nimaga kerak?",
+    options: ["Sabablarni tahlil qilib, kelajakda takrorlanmasligi uchun", "Internet narxini tushirish", "Monitor sotib olish", "Kabelni almashtirish"],
+    answer: 0
+  },
+  {
+    question: "‘Data retention’ nimani anglatadi?",
+    options: ["Ma’lumotni qancha muddat saqlash qoidasi", "Diskni o‘chirish", "VPN yoqish", "Router sozlash"],
+    answer: 0
+  },
+  {
+    question: "‘Backdoor’ nima?",
+    options: ["Yashirin kirish yo‘li", "Antivirus yangilanishi", "DNS yozuvi", "USB kabel"],
+    answer: 0
+  },
+  {
+    question: "‘Trojan’ nima?",
+    options: ["Foydali ko‘rinib, zararli ish qiladigan dastur", "Hash algoritm", "Router protokol", "Fayl tizimi"],
+    answer: 0
+  },
+  {
+    question: "‘Worm’ (qurt) nima bilan ajraladi?",
+    options: ["O‘zini tarmoq orqali avtomatik tarqatadi", "Faqat qo‘lda tarqaladi", "Faqat shifrlaydi", "Faqat reklamani ko‘rsatadi"],
+    answer: 0
+  },
+  {
+    question: "‘Botnet’ nima?",
+    options: ["Boshqariladigan infektsiyalangan qurilmalar tarmog‘i", "Wi-Fi tarmog‘i", "DNS tarmog‘i", "LAN topologiya"],
+    answer: 0
+  },
+  {
+    question: "Botnet ko‘pincha nima uchun ishlatiladi?",
+    options: ["DDoS va spam", "Diskni tozalash", "RAMni oshirish", "Monitorni sozlash"],
+    answer: 0
+  },
+  {
+    question: "‘C2 server’ nimani anglatadi?",
+    options: ["Command and Control — botnet boshqaruv serveri", "CPU Cooling", "Cache Control", "Cloud 2"],
+    answer: 0
+  },
+  {
+    question: "‘Email attachment’ bilan ishlashda eng xavfsiz qoidaga misol?",
+    options: ["Noma’lum yuboruvchidan kelganini ochmaslik", "Hammasini ochish", "Makroslarni doim yoqish", "Antivirusni o‘chirish"],
+    answer: 0
+  },
+  {
+    question: "Office makroslar nega xavfli bo‘lishi mumkin?",
+    options: ["Ichida zararli kod ishlashi mumkin", "Internetni tezlatadi", "Diskni bo‘ladi", "Printerga yordam beradi"],
+    answer: 0
+  },
+  {
+    question: "‘Least privilege’ga mos Windows amaliyoti qaysi?",
+    options: ["Oddiy ishlar uchun standard user ishlatish", "Doim Administrator bo‘lib yurish", "UACni o‘chirish", "Parolsiz kirish"],
+    answer: 0
+  },
+  {
+    question: "UAC (Windows) nimaga yordam beradi?",
+    options: ["Admin huquqlarni tasdiqlashni so‘rash orqali xavfsizlik", "Internetni oshirish", "Diskni formatlash", "Wi-Fi kuchaytirish"],
+    answer: 0
+  },
+  {
+    question: "‘Patch’ o‘rnatmaslikning xavfi?",
+    options: ["Zaifliklar yopilmay qoladi", "Monitor ranglari o‘zgaradi", "Klaviatura ishlamaydi", "RAM ko‘payadi"],
+    answer: 0
+  },
+  {
+    question: "‘Vulnerability disclosure’ nimani anglatadi?",
+    options: ["Zaiflikni mas’uliyat bilan xabar qilish", "Zaiflikni yashirish", "Virus tarqatish", "DDoS qilish"],
+    answer: 0
+  },
+  {
+    question: "Informatikada ‘algorithm’ nima?",
+    options: ["Muammoni yechish ketma-ket amallar to‘plami", "Kompyuter modeli", "Internet kabeli", "Monitor turi"],
+    answer: 0
+  },
+  {
+    question: "‘Big O’ nimani ifodalaydi?",
+    options: ["Algoritm murakkabligi (vaqt/joy)", "Rasm sifati", "Disk hajmi", "Internet narxi"],
+    answer: 0
+  },
+  {
+    question: "Ma’lumotlar tuzilmasi (data structure)ga misol?",
+    options: ["Array", "CPU", "Router", "Monitor"],
+    answer: 0
+  },
+  {
+    question: "Binary (ikkilik) tizimda 10 (decimal) nechaga teng?",
+    options: ["1010", "1100", "1001", "1111"],
+    answer: 0
+  },
+  {
+    question: "Hex tizimida A nimani bildiradi?",
+    options: ["10", "11", "12", "13"],
+    answer: 0
+  },
+  {
+    question: "‘Firewall rule’ misoli?",
+    options: ["Port 22 ga faqat admin IPdan ruxsat", "Hamma portlarni ochish", "Parolni o‘chirish", "DNSni o‘chirib qo‘yish"],
+    answer: 0
+  },
+  {
+    question: "‘Port 3389’ odatda qaysi xizmat?",
+    options: ["RDP", "SSH", "DNS", "HTTP"],
+    answer: 0
+  },
+  {
+    question: "RDP xavfsizligi uchun eng yaxshi chora?",
+    options: ["VPN/MFA va faqat kerakli IPga ruxsat", "Internetga ochiq qoldirish", "Parolsiz qo‘yish", "Default password"],
+    answer: 0
+  },
+  {
+    question: "Quyidagilardan qaysi biri ‘secure coding’ga kiradi?",
+    options: ["Input validation", "Default password qo‘yish", "Xatolarni yashirish", "Hammani admin qilish"],
+    answer: 0
+  },
+  {
+    question: "SQL injectiondan himoya uchun eng yaxshi usul?",
+    options: ["Prepared statements (parametrli so‘rovlar)", "So‘rovni string biriktirish", "Parolni qisqartirish", "DNSni o‘chirish"],
+    answer: 0
+  },
+  {
+    question: "XSS’dan himoya usuli qaysi?",
+    options: ["Output encoding va CSP", "Parolni uzun qilish", "DHCP yoqish", "Ping qilish"],
+    answer: 0
+  },
+  {
+    question: "CSP nimani anglatadi?",
+    options: ["Content Security Policy", "Central Security Port", "Client Side Password", "Cloud Service Provider"],
+    answer: 0
+  },
+  {
+    question: "‘Input sanitization’ nimani anglatadi?",
+    options: ["Kiritilgan ma’lumotni tozalash/tekshirish", "Diskni formatlash", "Wi-Fi nomini o‘zgartirish", "RAMni oshirish"],
+    answer: 0
+  },
+  {
+    question: "‘Backups should be…’ eng to‘g‘ri qoida?",
+    options: ["3-2-1 qoidasiga yaqin: 3 nusxa, 2 media, 1 offsite", "1 nusxa yetarli", "Faqat USBda", "Faqat emailda"],
+    answer: 0
+  },
+  {
+    question: "‘Offsite backup’ nimani anglatadi?",
+    options: ["Boshqa joyda (bulut/ikkinchi lokatsiya) saqlash", "Bir papkada", "Bitta diskda", "Ish stolida"],
+    answer: 0
+  },
+  {
+    question: "‘Air-gapped’ tizim nima?",
+    options: ["Internetdan uzilgan, izolyatsiyalangan tizim", "Wi-Fi kuchli tizim", "VPN tizim", "Cloud tizim"],
+    answer: 0
+  },
+  {
+    question: "‘Principle of least privilege’ga zid holat?",
+    options: ["Oddiy userga admin huquq berish", "Kerakli ruxsat berish", "Audit qilish", "MFA qo‘yish"],
+    answer: 0
+  },
+  {
+    question: "Quyidagilardan qaysi biri ‘security control’ turi?",
+    options: ["Preventive, Detective, Corrective", "CPU, RAM, ROM", "HTML, CSS, JS", "LAN, WAN, MAN"],
+    answer: 0
+  },
+  {
+    question: "Preventive control misoli?",
+    options: ["Firewall qoidasi", "Log tahlili", "Incident report", "Forensics"],
+    answer: 0
+  },
+  {
+    question: "Detective control misoli?",
+    options: ["IDS/Log monitoring", "Parolni o‘chirish", "Portlarni ochish", "Adminni ko‘paytirish"],
+    answer: 0
+  },
+  {
+    question: "Corrective control misoli?",
+    options: ["Patch o‘rnatish / tiklash", "Phishing yuborish", "DDoS qilish", "Port scanning"],
+    answer: 0
+  },
+  {
+    question: "‘Least privilege’ va ‘default deny’ natijasi qanday bo‘ladi?",
+    options: ["Hujum yuz bersa zarar kamayadi", "Hujum osonlashadi", "Parol kerak bo‘lmaydi", "Internet tezlashadi"],
+    answer: 0
+  }
+];
+
+
+// --------- Quiz logic ----------
+const TAKE_N = 20;
+
+const $ = (id) => document.getElementById(id);
+const quizEl = $("quiz");
+const statusEl = $("status");
+const progressEl = $("progress");
+const btnStart = $("btnStart");
+const btnSubmit = $("btnSubmit");
+const resultBox = $("resultBox");
+const resultTitle = $("resultTitle");
+const resultInfo = $("resultInfo");
+
+let picked = [];
+let userAnswers = new Map(); // index -> optionIndex
+let submitted = false;
+
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function pickQuestions() {
+  const base = shuffle(QUESTIONS);
+  picked = base.slice(0, Math.min(TAKE_N, base.length));
+}
+
+function render() {
+  quizEl.innerHTML = "";
+  userAnswers.clear();
+  submitted = false;
+  resultBox.style.display = "none";
+
+  statusEl.textContent = `Tanlangan savollar: ${picked.length} ta. Javoblarni belgilang va "Yakunlash"ni bosing.`;
+  progressEl.textContent = "";
+  btnSubmit.disabled = false;
+
+  picked.forEach((q, qi) => {
+    const wrap = document.createElement("div");
+    wrap.className = "q";
+    wrap.dataset.qi = String(qi);
+
+    const head = document.createElement("div");
+    head.className = "qhead";
+
+    const title = document.createElement("p");
+    title.className = "qtitle";
+    title.textContent = q.question;
+
+    const badge = document.createElement("div");
+    badge.className = "badge";
+    badge.textContent = `Savol ${qi + 1}/${picked.length}`;
+
+    head.appendChild(title);
+    head.appendChild(badge);
+
+    const opts = document.createElement("div");
+    opts.className = "opts";
+
+    q.options.forEach((optText, oi) => {
+      const opt = document.createElement("div");
+      opt.className = "opt";
+      opt.dataset.oi = String(oi);
+
+      const label = document.createElement("label");
+
+      const input = document.createElement("input");
+      input.type = "radio";
+      input.name = `q_${qi}`;
+      input.value = String(oi);
+      input.addEventListener("change", () => {
+        userAnswers.set(qi, oi);
+        updateProgress();
+      });
+
+      const span = document.createElement("span");
+      span.textContent = optText;
+
+      label.appendChild(input);
+      label.appendChild(span);
+      opt.appendChild(label);
+      opts.appendChild(opt);
+    });
+
+    wrap.appendChild(head);
+    wrap.appendChild(opts);
+
+    const hr = document.createElement("div");
+    hr.className = "hr";
+    wrap.appendChild(hr);
+
+    quizEl.appendChild(wrap);
+  });
+
+  updateProgress();
+}
+
+function updateProgress() {
+  const answered = userAnswers.size;
+  progressEl.textContent = `Belgilangani: ${answered}/${picked.length}`;
+}
+
+function submit() {
+  if (submitted) return;
+  submitted = true;
+
+  let correct = 0;
+
+  picked.forEach((q, qi) => {
+    const chosen = userAnswers.has(qi) ? userAnswers.get(qi) : null;
+    const qBlock = quizEl.querySelector(`.q[data-qi="${qi}"]`);
+    const optBlocks = qBlock.querySelectorAll(".opt");
+
+    optBlocks.forEach((optEl) => {
+      const oi = Number(optEl.dataset.oi);
+      const isRight = (oi === q.answer);
+      const isChosen = (chosen === oi);
+
+      if (isRight) optEl.classList.add("correct");
+      if (isChosen && !isRight) optEl.classList.add("wrong");
+
+      // lock inputs
+      const input = optEl.querySelector("input");
+      input.disabled = true;
+    });
+
+    if (chosen === q.answer) correct++;
+  });
+
+  const total = picked.length;
+  const percent = Math.round((correct / total) * 100);
+
+  resultTitle.textContent = `Natija: ${correct}/${total} (${percent}%)`;
+  resultInfo.textContent = "To‘g‘ri javoblar yashil bilan, xato tanlangan javoblar qizil bilan belgilandi.";
+  resultBox.style.display = "block";
+  statusEl.textContent = "Test yakunlandi. Qayta ishlash uchun 'Boshlash / Qayta aralashtirish'ni bosing.";
+  btnSubmit.disabled = true;
+}
+
+btnStart.addEventListener("click", () => {
+  pickQuestions();
+  render();
+});
+
+btnSubmit.addEventListener("click", submit);
+
+// Simple data sanity check
+(function sanityCheck() {
+  const bad = QUESTIONS.filter(q => !q || typeof q.question !== "string" || !Array.isArray(q.options) || typeof q.answer !== "number");
+  if (bad.length) console.warn("Some questions look invalid:", bad.slice(0, 3));
+})();
+</script>
+</body>
+</html>

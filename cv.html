@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="uz">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>CV — Yusubjonov Sardorbek</title>
+
+  <style>
+    :root{
+      --bg:#0b0f14;
+      --card:rgba(255,255,255,.06);
+      --stroke:rgba(255,255,255,.10);
+      --text:#eaf0ff;
+      --muted:rgba(234,240,255,.72);
+      --muted2:rgba(234,240,255,.55);
+      --accent:#64d2ff;   /* Apple-ish cyan */
+      --accent2:#bf5af2;  /* Apple-ish purple */
+      --good:#34c759;     /* Apple green */
+      --shadow: 0 18px 50px rgba(0,0,0,.55);
+      --radius: 22px;
+    }
+
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      min-height:100vh;
+      font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "SF Pro Display","SF Pro Text",
+                   "Segoe UI", Roboto, Arial, "Noto Sans", "Apple Color Emoji","Segoe UI Emoji";
+      background: radial-gradient(1200px 600px at 15% 15%, rgba(100,210,255,.18), transparent 60%),
+                  radial-gradient(900px 500px at 85% 30%, rgba(191,90,242,.18), transparent 60%),
+                  radial-gradient(900px 500px at 60% 95%, rgba(52,199,89,.12), transparent 60%),
+                  var(--bg);
+      color:var(--text);
+      padding: 24px;
+    }
+
+    .wrap{
+      max-width: 980px;
+      margin: 0 auto;
+    }
+
+    .card{
+      position:relative;
+      background: linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.04));
+      border: 1px solid var(--stroke);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+    }
+
+    /* Soft “glass” shine */
+    .card::before{
+      content:"";
+      position:absolute; inset:-2px;
+      background: radial-gradient(900px 300px at 30% 0%, rgba(255,255,255,.10), transparent 55%);
+      pointer-events:none;
+    }
+
+    .content{
+      position:relative;
+      padding: 28px;
+    }
+
+    /* Header */
+    .header{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap: 18px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid rgba(255,255,255,.10);
+      margin-bottom: 18px;
+    }
+
+    .name{
+      font-size: 28px;
+      line-height:1.15;
+      margin:0;
+      letter-spacing:.2px;
+    }
+
+    .role{
+      margin-top:6px;
+      font-size: 13px;
+      color: var(--muted);
+      letter-spacing:.35px;
+    }
+
+    .tags{
+      display:flex;
+      flex-wrap:wrap;
+      gap:8px;
+      margin-top: 12px;
+    }
+
+    .tag{
+      font-size: 12px;
+      color: var(--muted);
+      background: rgba(255,255,255,.06);
+      border: 1px solid rgba(255,255,255,.10);
+      padding: 6px 10px;
+      border-radius: 999px;
+      backdrop-filter: blur(10px);
+    }
+
+    .avatar{
+      width: 112px;
+      height: 112px;
+      border-radius: 18px; /* Apple-ish rounded square */
+      object-fit: cover;
+      border: 1px solid rgba(255,255,255,.16);
+      box-shadow: 0 14px 30px rgba(0,0,0,.45);
+      background: rgba(255,255,255,.06);
+      flex: 0 0 auto;
+    }
+
+    /* Grid */
+    .grid{
+      display:grid;
+      grid-template-columns: 1.2fr .8fr;
+      gap: 18px;
+      margin-top: 18px;
+    }
+
+    .box{
+      background: rgba(255,255,255,.05);
+      border: 1px solid rgba(255,255,255,.10);
+      border-radius: 18px;
+      padding: 16px;
+    }
+
+    .h{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap: 10px;
+      margin:0 0 10px;
+      font-size: 12px;
+      letter-spacing: .55px;
+      text-transform: uppercase;
+      color: rgba(234,240,255,.78);
+    }
+
+    .h .line{
+      flex:1;
+      height:1px;
+      background: linear-gradient(90deg, rgba(100,210,255,.45), rgba(191,90,242,.45), transparent);
+      opacity:.6;
+      margin-left:10px;
+      border-radius:999px;
+    }
+
+    p{
+      margin:0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.55;
+    }
+
+    ul{
+      margin: 10px 0 0;
+      padding-left: 18px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height:1.55;
+    }
+    li{ margin: 6px 0; }
+
+    .contact a{
+      color: var(--text);
+      text-decoration:none;
+      border-bottom: 1px dashed rgba(255,255,255,.25);
+    }
+    .contact a:hover{ border-bottom-color: var(--accent); }
+
+    .kv{
+      display:grid;
+      grid-template-columns: 92px 1fr;
+      gap: 10px 12px;
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+    .k{ color: var(--muted2); }
+
+    .projects .proj{
+      padding: 10px 12px;
+      border-radius: 14px;
+      border: 1px solid rgba(255,255,255,.10);
+      background: rgba(255,255,255,.04);
+      margin-top: 10px;
+    }
+    .projects .proj b{ color: var(--text); }
+    .projects .meta{
+      margin-top: 6px;
+      font-size: 12px;
+      color: rgba(234,240,255,.64);
+    }
+
+    .footer{
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(255,255,255,.10);
+      color: rgba(234,240,255,.55);
+      font-size: 12px;
+      display:flex;
+      justify-content:space-between;
+      gap: 10px;
+      flex-wrap:wrap;
+    }
+
+    /* Responsive */
+    @media (max-width: 860px){
+      .grid{ grid-template-columns: 1fr; }
+      .avatar{ width: 96px; height: 96px; border-radius: 16px; }
+      .name{ font-size: 24px; }
+    }
+
+    /* Print / PDF (A4) */
+    @media print{
+      body{ background:#fff; color:#111; padding:0; }
+      .wrap{ max-width:none; }
+      .card{ box-shadow:none; border: 1px solid #ddd; border-radius: 14px; }
+      .card::before{ display:none; }
+      .box{ background:#fff; border: 1px solid #e6e6e6; }
+      p, ul, .kv{ color:#222; }
+      .tag{ background:#f6f6f6; border:1px solid #e6e6e6; color:#333; }
+      .role, .footer{ color:#444; }
+      .contact a{ color:#111; border-bottom:1px solid #bbb; }
+      .h{ color:#222; }
+      .h .line{ background: #ddd; }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+    <div class="card">
+      <div class="content">
+
+        <!-- HEADER -->
+        <div class="header">
+          <div>
+            <h1 class="name">Yusubjonov Sardorbek</h1>
+            <div class="role">IT • Networking • Mechatronics • Robotics</div>
+
+            <div class="tags">
+              <span class="tag">Uzbekistan</span>
+              <span class="tag">Open to work</span>
+              <span class="tag">Taxallus: null pro </span>
+            </div>
+          </div>
+
+          <!-- Avatar: cv.html yoniga avatar.jpg qo‘ying -->
+          <img class="avatar" src="avatar.jpg" alt="Avatar" />
+        </div>
+
+        <!-- GRID -->
+        <div class="grid">
+
+          <!-- LEFT -->
+          <div class="left">
+
+            <div class="box">
+              <div class="h">Summary <span class="line"></span></div>
+              <p>
+                Qisqa profil: IT va kompyuter tarmoqlari yo‘nalishida amaliy loyihalar qilaman.
+                Mechatronics va robototexnika bilan ham shug‘ullanaman. Maqsadim — tez, zamonaviy
+                va foydali ishlaydigan tizimlar yaratish.
+              </p>
+            </div>
+
+            <div class="box" style="margin-top:18px;">
+              <div class="h">Skills <span class="line"></span></div>
+              <ul>
+                <li><b>Networking:</b> TCP/IP, subnetting, routing basics, firewall basics</li>
+                <li><b>Web:</b> HTML, CSS, JavaScript (frontend)</li>
+                <li><b>Realtime:</b> Firebase (Auth / Realtime DB), Git/GitHub Pages</li>
+                <li><b>Tools:</b> Python (asoslar), MATLAB (modellashtirish), Linux (Kali), terminal</li>
+              </ul>
+            </div>
+
+            <div class="box" style="margin-top:18px;">
+              <div class="h">Education <span class="line"></span></div>
+              <p><b>Namangan davlat-texnika unversiteti</b> — Bakalavir</p>
+            </div>
+
+          </div>
+
+          <!-- RIGHT -->
+          <div class="right">
+
+            <div class="box contact">
+              <div class="h">Contact <span class="line"></span></div>
+
+              <div class="kv">
+                <div class="k">Telegram</div>
+                <div><a href="https://t.me/Yusubjonooff" target="_blank" rel="noopener">t.me/Yusubjonooff</a></div>
+
+                <div class="k">Channel</div>
+                <div><a href="https://t.me/Prostdee" target="_blank" rel="noopener">t.me/Prostdee</a></div>
+
+                <div class="k">Instagram</div>
+                <div><a href="https://www.instagram.com/yusubjonooff?igsh=MW5wY2NzMXZkcWp6ZA==" target="_blank" rel="noopener">instagram.com/yusubjonooff</a></div>
+
+                <div class="k">Email</div>
+                <div><a href="mailto:sardorbekyusubjanov@gmail.com">sardorbekyusubjanov@gmail.com</a></div>
+
+                <div class="k">Phone</div>
+                <div><a href="tel:+998946666963">+998 94 666 69 63</a></div>
+              </div>
+            </div>
+
+            <div class="box projects" style="margin-top:18px;">
+              <div class="h">Projects <span class="line"></span></div>
+
+              <div class="proj">
+                <b>Yusubjonooff — Real-time Chat</b>
+                <div class="meta">Telegram uslubida chat, profil/rasm/bio, realtime</div>
+              </div>
+
+              <div class="proj">
+                <b>Gesture Globe</b>
+                <div class="meta">MediaPipe Hands + Three.js, gesture-controlled 3D globus</div>
+              </div>
+
+              <div class="proj">
+                <b>Offline Test Platform</b>
+                <div class="meta">Random test, auto-check, natija ko‘rsatish (offline)</div>
+              </div>
+            </div>
+
+            <div class="box" style="margin-top:18px;">
+              <div class="h">Extra <span class="line"></span></div>
+              <ul>
+                <li>Qiziqishlar: IT, futbol, mechatronics, robototexnika</li>
+                <li>Ishga ochiq: amaliy stajirovka / junior loyihalar</li>
+              </ul>
+            </div>
+
+          </div>
+        </div>
+
+        <div class="footer">
+          <div>Generated for GitHub Pages portfolio • null Pro</div>
+          <div>Last update: <span id="d"></span></div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Date (nice touch)
+    const d = new Date();
+    document.getElementById('d').textContent =
+      d.toLocaleDateString('uz-UZ', { year:'numeric', month:'2-digit', day:'2-digit' });
+  </script>
+</body>
+</html>

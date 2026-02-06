@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Gesture Controlled 3D Particles (Mobile Ready)</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Three.js -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+  <!-- MediaPipe Hands -->
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/control_utils/control_utils.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
+
+  <!-- Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    body { margin: 0; overflow: hidden; background-color: #050505; font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial; }
+    #canvas-container { position: absolute; inset: 0; z-index: 1; }
+    #video-input { position: absolute; top: 0; left: 0; opacity: 0; pointer-events: none; z-index: -1; }
+
+    .glass-panel{
+      background: rgba(20, 20, 20, 0.6);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255,255,255,0.1);
+      box-shadow: 0 4px 30px rgba(0,0,0,0.5);
+    }
+
+    .btn-option { transition: all 0.25s ease; }
+    .btn-option:hover { background: rgba(255,255,255,0.1); transform: translateY(-2px); }
+    .btn-option.active { background: rgba(255,255,255,0.2); border-color: rgba(255,255,255,0.4); }
+
+    #loading-screen{ z-index: 50; background: #000; }
+  </style>
+</head>
+
+<body>
+  <!-- Loading Screen -->
+  <div id="loading-screen" class="fixed inset-0 flex flex-col items-center justify-center text-white transition-opacity duration-1000">
+    <div class="animate-spin rounded-full h-16 w-16 border-t-2 border-b-2 border-purple-500 mb-4"></div>
+    <h2 class="text-2xl font-light tracking-widest">INITIALIZING VISION</h2>
+    <p class="text-gray-500 mt-2 text-sm">Please allow camera access</p>
+    <p class="text-gray-600 mt-1 text-xs text-center px-6">Mobile: open this page on HTTPS (e.g. GitHub Pages / Netlify)</p>
+  </div>
+
+  <!-- Hidden Video (IMPORTANT FOR iOS) -->
+  <video id="video-input" autoplay muted playsinline></video>
+
+  <!-- 3D Canvas -->
+  <div id="canvas-container"></div>
+
+  <!-- UI -->
+  <div class="fixed top-0 left-0 w-full h-full pointer-events-none z-20 p-3 flex flex-col justify-between">
+    <!-- Header -->
+    <div class="pointer-events-auto flex justify-between items-start gap-2">
+      <div class="glass-panel rounded-xl px-3 py-2 flex items-center gap-3">
+        <div class="w-2 h-2 rounded-full bg-red-500 animate-pulse" id="status-dot"></div>
+        <div>
+          <h1 class="text-white text-xs font-bold tracking-wider">KINETIC PARTICLES</h1>
+          <p class="text-[11px] text-gray-400" id="status-text">Waiting for hands...</p>
+        </div>
+      </div>
+
+      <!-- Colors -->
+      <div class="glass-panel rounded-xl p-2 flex gap-2">
+        <button onclick="app.setColor(0xff3366)" class="w-6 h-6 rounded-full bg-[#ff3366] border border-white/20"></button>
+        <button onclick="app.setColor(0x33ccff)" class="w-6 h-6 rounded-full bg-[#33ccff] border border-white/20"></button>
+        <button onclick="app.setColor(0xffcc33)" class="w-6 h-6 rounded-full bg-[#ffcc33] border border-white/20"></button>
+        <button onclick="app.setColor(0xcc33ff)" class="w-6 h-6 rounded-full bg-[#cc33ff] border border-white/20"></button>
+        <button onclick="app.setColor(0xffffff)" class="w-6 h-6 rounded-full bg-white border border-white/20"></button>
+      </div>
+    </div>
+
+    <!-- Camera Preview (mobile smaller) -->
+    <div class="pointer-events-auto absolute bottom-24 right-3 w-28 h-20 glass-panel rounded-lg overflow-hidden border border-white/10">
+      <canvas id="camera-feed" class="w-full h-full object-cover transform scale-x-[-1]"></canvas>
+      <div class="absolute bottom-1 left-1 text-[9px] text-white bg-black/50 px-1 rounded">DEBUG</div>
+    </div>
+
+    <!-- Buttons -->
+    <div class="pointer-events-auto self-center glass-panel rounded-2xl p-2 flex gap-2 mb-3 overflow-x-auto max-w-full">
+      <button onclick="app.setTemplate('hearts')" class="btn-option active group flex flex-col items-center justify-center w-16 h-16 rounded-xl border border-transparent">
+        <i data-lucide="heart" class="text-white mb-1"></i>
+        <span class="text-[10px] text-gray-300 uppercase tracking-wide">Heart</span>
+      </button>
+      <button onclick="app.setTemplate('saturn')" class="btn-option group flex flex-col items-center justify-center w-16 h-16 rounded-xl border border-transparent">
+        <i data-lucide="orbit" class="text-white mb-1"></i>
+        <span class="text-[10px] text-gray-300 uppercase tracking-wide">Saturn</span>
+      </button>
+      <button onclick="app.setTemplate('flowers')" class="btn-option group flex flex-col items-center justify-center w-16 h-16 rounded-xl border border-transparent">
+        <i data-lucide="flower-2" class="text-white mb-1"></i>
+        <span class="text-[10px] text-gray-300 uppercase tracking-wide">Flower</span>
+      </button>
+      <button onclick="app.setTemplate('fireworks')" class="btn-option group flex flex-col items-center justify-center w-16 h-16 rounded-xl border border-transparent">
+        <i data-lucide="sparkles" class="text-white mb-1"></i>
+        <span class="text-[10px] text-gray-300 uppercase tracking-wide">Chaos</span>
+      </button>
+      <button onclick="app.setTemplate('name')" class="btn-option group flex flex-col items-center justify-center w-16 h-16 rounded-xl border border-transparent">
+        <i data-lucide="type" class="text-white mb-1"></i>
+        <span class="text-[10px] text-gray-300 uppercase tracking-wide">Name</span>
+      </button>
+      <button onclick="app.toggleRotationLock()" class="btn-option group flex flex-col items-center justify-center w-16 h-16 rounded-xl border border-transparent">
+        <i data-lucide="lock" class="text-white mb-1"></i>
+        <span class="text-[10px] text-gray-300 uppercase tracking-wide">Lock</span>
+      </button>
+    </div>
+  </div>
+
+  <script>
+    lucide.createIcons();
+
+    class ParticleApp {
+      constructor() {
+        // detect mobile
+        this.isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1);
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+        // particles: mobile fewer for FPS
+        this.count = this.isMobile ? 8000 : 14000;
+
+        this.scene = null;
+        this.camera = null;
+        this.renderer = null;
+        this.particles = null;
+
+        this.positions = new Float32Array(this.count * 3);
+        this.targetColor = new THREE.Color(0xff3366);
+
+        this.handOpenness = 0;
+        this.handPosition = { x: 0, y: 0 };
+        this.isHandsDetected = false;
+
+        this.currentTemplate = 'hearts';
+        this.lastNonNameTemplate = this.currentTemplate;
+
+        this.displayName = "Yusubjonooff";
+
+        this.fistThreshold = 0.20;
+        this.isFist = false;
+
+        this.textPtsCache = null;
+
+        // lock rotation default ON (so it doesn't flip)
+        this.rotationLocked = true;
+
+        this.clock = new THREE.Clock();
+        this.time = 0;
+        this.mouse = new THREE.Vector2();
+
+        this.initThree(dpr);
+        this.initParticles();
+        this.initMediaPipe();
+        this.animate();
+        this.setupResize();
+      }
+
+      toggleRotationLock() {
+        this.rotationLocked = !this.rotationLocked;
+        if (this.rotationLocked && this.particles) this.particles.rotation.set(0, 0, 0);
+      }
+
+      initThree(dpr) {
+        const container = document.getElementById('canvas-container');
+
+        this.scene = new THREE.Scene();
+        this.scene.fog = new THREE.FogExp2(0x050505, 0.002);
+
+        this.camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+        this.camera.position.z = 30;
+
+        this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+        this.renderer.setSize(window.innerWidth, window.innerHeight);
+        this.renderer.setPixelRatio(dpr);
+        container.appendChild(this.renderer.domElement);
+
+        const ambientLight = new THREE.AmbientLight(0x404040);
+        this.scene.add(ambientLight);
+
+        // mouse fallback
+        window.addEventListener('mousemove', (e) => {
+          this.mouse.x = (e.clientX / window.innerWidth) * 2 - 1;
+          this.mouse.y = -(e.clientY / window.innerHeight) * 2 + 1;
+        });
+
+        // touch fallback (mobile)
+        window.addEventListener('touchmove', (e) => {
+          const t = e.touches[0];
+          this.mouse.x = (t.clientX / window.innerWidth) * 2 - 1;
+          this.mouse.y = -(t.clientY / window.innerHeight) * 2 + 1;
+        }, { passive: true });
+      }
+
+      createTexture() {
+        const canvas = document.createElement('canvas');
+        canvas.width = 64; canvas.height = 64;
+        const ctx = canvas.getContext('2d');
+        const g = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
+        g.addColorStop(0, 'rgba(255,255,255,1)');
+        g.addColorStop(0.15, 'rgba(255,255,255,0.9)');
+        g.addColorStop(0.5, 'rgba(255,255,255,0.25)');
+        g.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, 64, 64);
+        const texture = new THREE.Texture(canvas);
+        texture.needsUpdate = true;
+        return texture;
+      }
+
+      getTextPoints(text, w = 1100, h = 320, step = 4) {
+        const c = document.createElement('canvas');
+        c.width = w; c.height = h;
+        const ctx = c.getContext('2d');
+        ctx.clearRect(0, 0, w, h);
+
+        ctx.fillStyle = 'white';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+
+        let fontSize = 220;
+        while (fontSize >= 60) {
+          ctx.font = `900 ${fontSize}px Arial, sans-serif`;
+          if (ctx.measureText(text).width <= w * 0.92) break;
+          fontSize -= 6;
+        }
+
+        ctx.font = `900 ${fontSize}px Arial, sans-serif`;
+        ctx.lineWidth = Math.max(6, fontSize * 0.06);
+        ctx.strokeStyle = 'white';
+        ctx.strokeText(text, w / 2, h / 2);
+        ctx.fillText(text, w / 2, h / 2);
+
+        const img = ctx.getImageData(0, 0, w, h).data;
+        const pts = [];
+        for (let y = 0; y < h; y += step) {
+          for (let x = 0; x < w; x += step) {
+            const idx = (y * w + x) * 4;
+            const a = img[idx + 3];
+            if (a > 10) pts.push({ x: x - w / 2, y: (h / 2) - y });
+          }
+        }
+        return pts;
+      }
+
+      initParticles() {
+        const geometry = new THREE.BufferGeometry();
+        const posArray = new Float32Array(this.count * 3);
+        const colors = new Float32Array(this.count * 3);
+
+        for (let i = 0; i < this.count * 3; i++) {
+          posArray[i] = (Math.random() - 0.5) * 50;
+          colors[i] = 1;
+        }
+
+        geometry.setAttribute('position', new THREE.BufferAttribute(posArray, 3));
+        geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+
+        const material = new THREE.PointsMaterial({
+          size: this.isMobile ? 0.24 : 0.22,
+          map: this.createTexture(),
+          transparent: true,
+          opacity: 0.9,
+          vertexColors: true,
+          blending: THREE.AdditiveBlending,
+          depthWrite: false
+        });
+
+        this.particles = new THREE.Points(geometry, material);
+        this.scene.add(this.particles);
+
+        this.generateShape('hearts');
+      }
+
+      generateShape(type) {
+        this.positions = new Float32Array(this.count * 3);
+
+        if (type === 'name') {
+          // mobile: step a bit bigger for speed, still readable
+          const step = this.isMobile ? 5 : 4;
+          this.textPtsCache = this.getTextPoints(this.displayName, 1100, 320, step);
+        }
+
+        for (let i = 0; i < this.count; i++) {
+          const i3 = i * 3;
+          let x = 0, y = 0, z = 0;
+
+          if (type === 'hearts') {
+            const t = Math.random() * Math.PI * 2;
+            const r = 10 * Math.sqrt(Math.random());
+            x = r * 16 * Math.pow(Math.sin(t), 3);
+            y = r * (13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
+            z = (Math.random() - 0.5) * r * 5;
+            x *= 0.05; y *= 0.05; z *= 0.05;
+          } else if (type === 'saturn') {
+            const rnd = Math.random();
+            if (rnd > 0.3) {
+              const ang = Math.random() * Math.PI * 2;
+              const rad = 8 + Math.random() * 4;
+              x = Math.cos(ang) * rad;
+              z = Math.sin(ang) * rad;
+              y = (Math.random() - 0.5) * 0.2;
+            } else {
+              const th = Math.random() * Math.PI * 2;
+              const ph = Math.acos(2 * Math.random() - 1);
+              const rr = 4;
+              x = rr * Math.sin(ph) * Math.cos(th);
+              y = rr * Math.sin(ph) * Math.sin(th);
+              z = rr * Math.cos(ph);
+            }
+          } else if (type === 'flowers') {
+            const goldenAngle = Math.PI * (3 - Math.sqrt(5));
+            const rr = 0.32 * Math.sqrt(i);
+            const th = i * goldenAngle;
+            x = rr * Math.cos(th);
+            z = rr * Math.sin(th);
+            y = Math.sqrt(rr) * 1.6 - 5;
+          } else if (type === 'fireworks') {
+            const rr = 15 * Math.cbrt(Math.random());
+            const th = Math.random() * Math.PI * 2;
+            const ph = Math.acos(2 * Math.random() - 1);
+            x = rr * Math.sin(ph) * Math.cos(th);
+            y = rr * Math.sin(ph) * Math.sin(th);
+            z = rr * Math.cos(ph);
+          } else if (type === 'name') {
+            const pts = this.textPtsCache || [];
+            if (pts.length === 0) {
+              const rr = 12 * Math.cbrt(Math.random());
+              const th = Math.random() * Math.PI * 2;
+              const ph = Math.acos(2 * Math.random() - 1);
+              x = rr * Math.sin(ph) * Math.cos(th);
+              y = rr * Math.sin(ph) * Math.sin(th);
+              z = rr * Math.cos(ph);
+            } else {
+              const p = pts[i % pts.length];
+              x = p.x * 0.045;
+              y = p.y * 0.045;
+              z = (Math.random() - 0.5) * 0.35;
+            }
+          }
+
+          this.positions[i3] = x;
+          this.positions[i3 + 1] = y;
+          this.positions[i3 + 2] = z;
+        }
+      }
+
+      setTemplate(type) {
+        if (type !== 'name') this.lastNonNameTemplate = type;
+        this.currentTemplate = type;
+        this.generateShape(type);
+
+        document.querySelectorAll('.btn-option').forEach(btn =>
+          btn.classList.remove('active', 'border-white/40', 'bg-white/20')
+        );
+        const btn = document.querySelector(`button[onclick="app.setTemplate('${type}')"]`);
+        if (btn) btn.classList.add('active', 'border-white/40', 'bg-white/20');
+      }
+
+      setColor(hex) { this.targetColor.setHex(hex); }
+
+      animate() {
+        requestAnimationFrame(() => this.animate());
+        this.time += 0.01;
+
+        // fist => NAME, open => back
+        if (this.isHandsDetected) {
+          const fistNow = this.handOpenness < this.fistThreshold;
+          if (fistNow && !this.isFist) {
+            this.isFist = true;
+            if (this.currentTemplate !== 'name') this.lastNonNameTemplate = this.currentTemplate;
+            this.setTemplate('name');
+          } else if (!fistNow && this.isFist) {
+            this.isFist = false;
+            this.setTemplate(this.lastNonNameTemplate || 'hearts');
+          }
+        }
+
+        let factor = 1;
+        if (this.isHandsDetected) factor = 0.6 + (this.handOpenness * 2.2);
+        else factor = 1 + Math.sin(this.time * 2) * 0.25;
+
+        const positions = this.particles.geometry.attributes.position.array;
+        const colors = this.particles.geometry.attributes.color.array;
+
+        const lerpSpeed = (this.currentTemplate === 'name') ? 0.18 : 0.10;
+
+        for (let i = 0; i < this.count; i++) {
+          const i3 = i * 3;
+          const tx = this.positions[i3];
+          const ty = this.positions[i3 + 1];
+          const tz = this.positions[i3 + 2];
+
+          let expansion = factor;
+          if (this.currentTemplate === 'name') expansion = 1.0;
+          else if (this.currentTemplate === 'fireworks') expansion = factor * (1 + Math.sin(this.time + i * 0.01) * 0.2);
+
+          positions[i3] += ((tx * expansion) - positions[i3]) * lerpSpeed;
+          positions[i3 + 1] += ((ty * expansion) - positions[i3 + 1]) * lerpSpeed;
+          positions[i3 + 2] += ((tz * expansion) - positions[i3 + 2]) * lerpSpeed;
+
+          colors[i3] += (this.targetColor.r - colors[i3]) * 0.05;
+          colors[i3 + 1] += (this.targetColor.g - colors[i3 + 1]) * 0.05;
+          colors[i3 + 2] += (this.targetColor.b - colors[i3 + 2]) * 0.05;
+        }
+
+        this.particles.geometry.attributes.position.needsUpdate = true;
+        this.particles.geometry.attributes.color.needsUpdate = true;
+
+        // rotation lock
+        if (this.rotationLocked) {
+          this.particles.rotation.x += (0 - this.particles.rotation.x) * 0.08;
+          this.particles.rotation.y += (0 - this.particles.rotation.y) * 0.08;
+          this.particles.rotation.z += (0 - this.particles.rotation.z) * 0.08;
+        } else {
+          const targetRotY = this.isHandsDetected ? (this.handPosition.x - 0.5) * 2 : this.mouse.x;
+          const targetRotX = this.isHandsDetected ? (this.handPosition.y - 0.5) * 2 : this.mouse.y;
+          const rotLerp = (this.currentTemplate === 'name') ? 0.02 : 0.05;
+          this.particles.rotation.y += (targetRotY - this.particles.rotation.y) * rotLerp;
+          this.particles.rotation.x += (targetRotX - this.particles.rotation.x) * rotLerp;
+          this.particles.rotation.z += (this.currentTemplate === 'name') ? 0.0005 : 0.002;
+        }
+
+        this.renderer.render(this.scene, this.camera);
+      }
+
+      setupResize() {
+        window.addEventListener('resize', () => {
+          this.camera.aspect = window.innerWidth / window.innerHeight;
+          this.camera.updateProjectionMatrix();
+          this.renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+      }
+
+      initMediaPipe() {
+        const videoElement = document.getElementById('video-input');
+        const canvasElement = document.getElementById('camera-feed');
+        const canvasCtx = canvasElement.getContext('2d');
+
+        // IMPORTANT: set canvas internal resolution (mobile clearer)
+        canvasElement.width = 320;
+        canvasElement.height = 240;
+
+        const hands = new Hands({
+          locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/hands/${file}`
+        });
+
+        hands.setOptions({
+          maxNumHands: 1,
+          modelComplexity: this.isMobile ? 0 : 1, // mobile lighter
+          minDetectionConfidence: 0.5,
+          minTrackingConfidence: 0.5
+        });
+
+        hands.onResults((results) => {
+          canvasCtx.save();
+          canvasCtx.clearRect(0, 0, canvasElement.width, canvasElement.height);
+          canvasCtx.drawImage(results.image, 0, 0, canvasElement.width, canvasElement.height);
+
+          if (results.multiHandLandmarks && results.multiHandLandmarks.length > 0) {
+            const landmarks = results.multiHandLandmarks[0];
+            drawConnectors(canvasCtx, landmarks, HAND_CONNECTIONS, { color: '#00FF00', lineWidth: 2 });
+            drawLandmarks(canvasCtx, landmarks, { color: '#FF0000', lineWidth: 1, radius: 2 });
+
+            this.processHandData(landmarks);
+
+            this.isHandsDetected = true;
+            document.getElementById('status-dot').className = "w-2 h-2 rounded-full bg-green-500 animate-pulse";
+            document.getElementById('status-text').innerText = "Hand Connected";
+          } else {
+            this.isHandsDetected = false;
+            document.getElementById('status-dot').className = "w-2 h-2 rounded-full bg-red-500 animate-pulse";
+            document.getElementById('status-text').innerText = "Waiting for hands...";
+          }
+          canvasCtx.restore();
+        });
+
+        const camera = new Camera(videoElement, {
+          onFrame: async () => { await hands.send({ image: videoElement }); },
+          width: this.isMobile ? 480 : 640,
+          height: this.isMobile ? 360 : 480
+        });
+
+        camera.start()
+          .then(() => {
+            document.getElementById('loading-screen').style.opacity = '0';
+            setTimeout(() => { document.getElementById('loading-screen').style.display = 'none'; }, 900);
+          })
+          .catch(err => {
+            console.error(err);
+            alert("Camera access denied or not available. IMPORTANT: On mobile use HTTPS site.");
+            document.getElementById('loading-screen').style.display = 'none';
+          });
+      }
+
+      processHandData(landmarks) {
+        const wrist = landmarks[0];
+        const tip = landmarks[12];
+        const distanceY = Math.sqrt(
+          Math.pow(tip.x - wrist.x, 2) +
+          Math.pow(tip.y - wrist.y, 2)
+        );
+        let openness = (distanceY - 0.2) * 2.6;
+        openness = Math.max(0, Math.min(1, openness));
+        this.handOpenness = openness;
+        this.handPosition = { x: wrist.x, y: wrist.y };
+      }
+    }
+
+    const app = new ParticleApp();
+  </script>
+</body>
+</html>

@@ -1,0 +1,654 @@
+<!doctype html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1.0" />
+  <title>null pro — Portfolio</title>
+
+  <!-- Tailwind -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Icons (Telegram/Instagram/Gmail/Phone) -->
+  <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+
+  <style>
+    html{scroll-behavior:smooth}
+    body{background:#07080c}
+
+    /* ===== Strong animated background (bulutlar) ===== */
+    .bgfx{
+      position:fixed; inset:-50%;
+      background:
+        radial-gradient(circle at 18% 22%, rgba(16,185,129,.55), transparent 55%),
+        radial-gradient(circle at 78% 28%, rgba(217,70,239,.55), transparent 55%),
+        radial-gradient(circle at 58% 82%, rgba(59,130,246,.50), transparent 55%),
+        radial-gradient(circle at 35% 70%, rgba(245,158,11,.22), transparent 60%);
+      filter: blur(55px) saturate(120%);
+      animation: drift 10s ease-in-out infinite alternate;
+      z-index:-3; pointer-events:none;
+      transform: translateZ(0);
+    }
+    @keyframes drift{
+      0%{transform:translate(-4%,-4%) scale(1.00) rotate(-1deg)}
+      100%{transform:translate(4%,4%) scale(1.10) rotate(1deg)}
+    }
+
+    /* Stars layer */
+    .stars{
+      position:fixed; inset:0;
+      background-image:
+        radial-gradient(1px 1px at 10% 20%, rgba(255,255,255,.45), transparent 60%),
+        radial-gradient(1px 1px at 30% 80%, rgba(255,255,255,.35), transparent 60%),
+        radial-gradient(1px 1px at 70% 30%, rgba(255,255,255,.35), transparent 60%),
+        radial-gradient(1px 1px at 85% 65%, rgba(255,255,255,.25), transparent 60%),
+        radial-gradient(1px 1px at 55% 45%, rgba(255,255,255,.30), transparent 60%),
+        radial-gradient(1px 1px at 15% 55%, rgba(255,255,255,.25), transparent 60%);
+      opacity:.35;
+      z-index:-2; pointer-events:none;
+      animation: twinkle 4s ease-in-out infinite alternate;
+    }
+    @keyframes twinkle{from{opacity:.18}to{opacity:.40}}
+
+    /* Noise overlay */
+    .noise:before{
+      content:"";
+      position:fixed; inset:0;
+      background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='260' height='260' filter='url(%23n)' opacity='.16'/%3E%3C/svg%3E");
+      opacity:.10;
+      mix-blend-mode: overlay;
+      pointer-events:none;
+      z-index:-1;
+    }
+
+    /* Glass + neon stroke */
+    .glass{
+      background: rgba(255,255,255,.05);
+      border:1px solid rgba(255,255,255,.12);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow: 0 10px 40px rgba(0,0,0,.35);
+    }
+    .neonStroke{ position:relative; }
+    .neonStroke:after{
+      content:"";
+      position:absolute; inset:-1px;
+      border-radius:inherit;
+      padding:1px;
+      background: linear-gradient(120deg,
+        rgba(16,185,129,.70),
+        rgba(217,70,239,.55),
+        rgba(59,130,246,.45)
+      );
+      -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      opacity:.60;
+      pointer-events:none;
+    }
+
+    /* Hover lift */
+    .lift{
+      transition: transform .22s ease, box-shadow .22s ease, background .22s ease;
+    }
+    .lift:hover{
+      transform: translateY(-6px);
+      box-shadow: 0 0 0 1px rgba(255,255,255,.14),
+                  0 0 55px rgba(16,185,129,.18);
+      background: rgba(255,255,255,.06);
+    }
+
+    /* Reveal on scroll */
+    .reveal{opacity:0; transform: translateY(18px); transition: .8s cubic-bezier(.2,.8,.2,1);}
+    .reveal.show{opacity:1; transform:none;}
+
+    /* Small pill */
+    .pill{
+      border:1px solid rgba(255,255,255,.12);
+      background: rgba(0,0,0,.25);
+    }
+
+    /* Button shine */
+    .shine{ position:relative; overflow:hidden; }
+    .shine:before{
+      content:"";
+      position:absolute; top:-60%; left:-40%;
+      width:40%; height:220%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,.25), transparent);
+      transform: rotate(20deg);
+      transition: left .5s ease;
+    }
+    .shine:hover:before{ left:120%; }
+
+    /* Orb parallax */
+    .orb{
+      position:absolute; right:-140px; top:-120px;
+      width:360px; height:360px; border-radius:999px;
+      background:
+        radial-gradient(circle at 30% 30%, rgba(16,185,129,.35), transparent 55%),
+        radial-gradient(circle at 70% 60%, rgba(217,70,239,.30), transparent 55%),
+        radial-gradient(circle at 55% 85%, rgba(59,130,246,.25), transparent 60%);
+      filter: blur(12px);
+      opacity:.95;
+      transform: translate3d(0,0,0);
+      pointer-events:none;
+    }
+
+    .pimg{height:170px}
+    @media (max-width: 768px){ .pimg{height:150px} }
+  </style>
+</head>
+
+<body class="noise text-white">
+  <div class="bgfx" id="bgfx"></div>
+  <div class="stars"></div>
+
+  <!-- Header -->
+  <header class="sticky top-0 z-40 bg-black/35 border-b border-white/10 backdrop-blur-xl">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <a href="#" class="flex items-center gap-2 font-extrabold tracking-wide">
+        <span class="w-10 h-10 rounded-xl glass neonStroke flex items-center justify-center">NP</span>
+        <span class="text-lg">null pro</span>
+      </a>
+
+      <nav class="hidden md:flex items-center gap-6 text-sm text-gray-300">
+        <a class="hover:text-white" href="#about" data-i="nav_about">About</a>
+        <a class="hover:text-white" href="#skills" data-i="nav_skills">Skills</a>
+        <a class="hover:text-white" href="#projects" data-i="nav_projects">Projects</a>
+        <a class="hover:text-white" href="#contact" data-i="nav_contact">Contact</a>
+      </nav>
+
+      <div class="flex items-center gap-2">
+        <select id="lang" class="px-3 py-2 rounded-xl pill text-sm text-white outline-none">
+          <option value="uz">O‘zbek</option>
+          <option value="ru">Русский</option>
+          <option value="en">English</option>
+          <option value="ko">한국어</option>
+          <option value="tr">Türkçe</option>
+          <option value="zh">中文</option>
+        </select>
+
+        <a href="#contact" class="shine text-sm font-semibold px-4 py-2 rounded-xl bg-emerald-600/90 hover:bg-emerald-600 transition">
+          <span data-i="hire">Bog‘lanish</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero -->
+  <section class="max-w-6xl mx-auto px-4 pt-14 pb-10 relative">
+    <div class="orb" id="orb"></div>
+
+    <div class="grid md:grid-cols-2 gap-10 items-center">
+      <div class="reveal">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full pill text-xs text-gray-300">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span data-i="badge">Portfolio • IT • Tarmoqlar • Robototexnika</span>
+        </div>
+
+        <h1 class="mt-4 text-4xl md:text-5xl font-extrabold leading-tight">
+          <span data-i="hero_hi">Salom, men</span>
+          <span class="text-emerald-400">Yusubjonov Sardorbek</span>
+        </h1>
+
+        <p class="mt-4 text-gray-300 leading-relaxed" data-i="hero_desc">
+          IT, tarmoqlar, mechatronics va robototexnika yo‘nalishida ishlayman. Amaliy web loyihalar va tizimlar yarataman.
+        </p>
+
+        <div class="mt-6 flex flex-wrap gap-3">
+          <a href="#projects" class="shine px-5 py-3 rounded-2xl glass neonStroke lift font-semibold">
+            <span data-i="btn_projects">Loyihalarni ko‘rish</span>
+          </a>
+          <a href="cv.html" class="shine px-5 py-3 rounded-2xl bg-emerald-600/90 hover:bg-emerald-600 transition font-semibold">
+            <span data-i="btn_cv">CV yuklab olish</span>
+          </a>
+        </div>
+
+        <div class="mt-6 flex gap-4 text-sm text-gray-400">
+          <span>📍 <span data-i="uzb">Uzbekistan</span></span>
+          <span>⚡ <span data-i="open">Ishga ochiq</span></span>
+        </div>
+      </div>
+
+      <!-- Profile Card -->
+      <div class="reveal">
+        <div class="rounded-3xl glass neonStroke p-6 lift">
+          <div class="flex items-center gap-4">
+            <div class="w-16 h-16 rounded-2xl overflow-hidden bg-black/30 border border-white/10 flex items-center justify-center">
+              <img src="avatar.jpg" onerror="this.style.display='none'" class="w-full h-full object-cover" />
+              <span class="text-gray-400 font-semibold">YS</span>
+            </div>
+            <div>
+              <div class="font-semibold">Yusubjonov Sardorbek</div>
+              <div class="text-sm text-gray-400" data-i="role">IT • Networking • Robotics</div>
+            </div>
+          </div>
+
+          <div class="mt-5 rounded-2xl bg-black/20 border border-white/10 p-4 text-sm text-gray-300">
+            <div class="font-semibold mb-2" data-i="bio_title">Bio</div>
+            <div class="text-gray-400" data-i="bio_text">“IT, tarmoqlar, mechatronics va robototexnika…”</div>
+          </div>
+
+          <div class="mt-4 grid grid-cols-3 gap-3 text-center">
+            <div class="rounded-2xl bg-black/20 border border-white/10 p-3">
+              <div class="text-lg font-bold text-emerald-400">3</div>
+              <div class="text-[11px] text-gray-400" data-i="stat_projects">Projects</div>
+            </div>
+            <div class="rounded-2xl bg-black/20 border border-white/10 p-3">
+              <div class="text-lg font-bold text-emerald-400">4</div>
+              <div class="text-[11px] text-gray-400" data-i="stat_years">Years</div>
+            </div>
+            <div class="rounded-2xl bg-black/20 border border-white/10 p-3">
+              <div class="text-lg font-bold text-emerald-400">24/7</div>
+              <div class="text-[11px] text-gray-400" data-i="stat_learning">Learning</div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- About -->
+  <section id="about" class="max-w-6xl mx-auto px-4 py-10">
+    <div class="reveal rounded-3xl glass neonStroke p-6">
+      <h2 class="text-2xl font-bold" data-i="about_title">About</h2>
+      <p class="mt-3 text-gray-300 leading-relaxed" data-i="about_text">
+        Men IT, kompyuter tarmoqlari, mechatronics va robototexnika yo‘nalishlarida amaliy loyihalar qilaman.
+        Maqsadim — tez, zamonaviy va foydali tizimlar yaratish.
+      </p>
+    </div>
+  </section>
+
+  <!-- Skills -->
+  <section id="skills" class="max-w-6xl mx-auto px-4 py-10">
+    <div class="reveal">
+      <h2 class="text-2xl font-bold" data-i="skills_title">Skills</h2>
+      <div class="mt-6 grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="rounded-2xl glass neonStroke p-5 lift">
+          <div class="font-semibold" data-i="sk1">Networking</div>
+          <p class="text-sm text-gray-400 mt-2" data-i="sk1d">TCP/IP, routing, firewall basics</p>
+        </div>
+        <div class="rounded-2xl glass neonStroke p-5 lift">
+          <div class="font-semibold" data-i="sk2">Web</div>
+          <p class="text-sm text-gray-400 mt-2" data-i="sk2d">HTML, CSS, JS, GitHub Pages</p>
+        </div>
+        <div class="rounded-2xl glass neonStroke p-5 lift">
+          <div class="font-semibold" data-i="sk3">Robotics</div>
+          <p class="text-sm text-gray-400 mt-2" data-i="sk3d">Sensors, automation, controllers</p>
+        </div>
+        <div class="rounded-2xl glass neonStroke p-5 lift">
+          <div class="font-semibold" data-i="sk4">Tools</div>
+          <p class="text-sm text-gray-400 mt-2" data-i="sk4d">MATLAB, Python, Linux</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Projects -->
+  <section id="projects" class="max-w-6xl mx-auto px-4 py-10">
+    <div class="reveal">
+      <div class="flex items-end justify-between gap-3">
+        <h2 class="text-2xl font-bold" data-i="proj_title">Projects</h2>
+        <span class="text-sm text-gray-400" data-i="proj_hint">3 ta loyiha</span>
+      </div>
+
+      <div class="mt-6 grid md:grid-cols-3 gap-4">
+        <!-- Project 1 -->
+        <div class="group rounded-2xl glass neonStroke overflow-hidden lift">
+          <div class="pimg bg-black/30 overflow-hidden">
+            <img src="p1.jpg" onerror="this.style.display='none'"
+                 class="w-full h-full object-cover opacity-90 group-hover:opacity-100 transition" />
+          </div>
+          <div class="p-5">
+            <div class="text-xs text-emerald-300" data-i="tag_web">Web App</div>
+            <div class="mt-1 font-semibold" data-i="p1t">null pro — Real-time chat</div>
+            <p class="mt-2 text-sm text-gray-400" data-i="p1d">Telegram uslubida chat, profil/rasm/bio, real-time.</p>
+            <div class="mt-4">
+              <a href="project1.html"
+                 class="shine inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-600/90 hover:bg-emerald-600 text-sm font-semibold transition">
+                <span data-i="open_btn">Open</span> →
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Project 2 -->
+        <div class="group rounded-2xl glass neonStroke overflow-hidden lift">
+          <div class="pimg bg-black/30 overflow-hidden">
+            <img src="p2.jpg" onerror="this.style.display='none'"
+                 class="w-full h-full object-cover opacity-90 group-hover:opacity-100 transition" />
+          </div>
+          <div class="p-5">
+            <div class="text-xs text-emerald-300" data-i="tag_cv">Computer Vision</div>
+            <div class="mt-1 font-semibold" data-i="p2t">Gesture Globe</div>
+            <p class="mt-2 text-sm text-gray-400" data-i="p2d">MediaPipe + Three.js, gesture-controlled 3D.</p>
+            <div class="mt-4">
+              <a href="project2.html"
+                 class="shine inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-600/90 hover:bg-emerald-600 text-sm font-semibold transition">
+                <span data-i="open_btn2">Open</span> →
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Project 3 -->
+        <div class="group rounded-2xl glass neonStroke overflow-hidden lift">
+          <div class="pimg bg-black/30 overflow-hidden">
+            <img src="p3.jpg" onerror="this.style.display='none'"
+                 class="w-full h-full object-cover opacity-90 group-hover:opacity-100 transition" />
+          </div>
+          <div class="p-5">
+            <div class="text-xs text-emerald-300" data-i="tag_off">Offline</div>
+            <div class="mt-1 font-semibold" data-i="p3t">Offline Test Platform</div>
+            <p class="mt-2 text-sm text-gray-400" data-i="p3d">Random test, auto-check, natija.</p>
+            <div class="mt-4">
+              <a href="project3.html"
+                 class="shine inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-600/90 hover:bg-emerald-600 text-sm font-semibold transition">
+                <span data-i="open_btn3">Open</span> →
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <p class="mt-4 text-xs text-gray-500" data-i="proj_note">
+        Project sahifalarini keyin to‘ldirasiz (project1/2/3.html).
+      </p>
+    </div>
+  </section>
+
+  <!-- Contact -->
+  <section id="contact" class="max-w-6xl mx-auto px-4 py-12">
+    <div class="reveal rounded-3xl glass neonStroke p-6">
+      <h2 class="text-2xl font-bold" data-i="contact_title">Contact</h2>
+      <p class="mt-2 text-gray-300" data-i="contact_sub">Bog‘lanish uchun:</p>
+
+      <div class="mt-6 grid md:grid-cols-4 gap-3">
+        <!-- Telegram user -->
+        <a class="rounded-2xl bg-black/20 border border-white/10 p-4 hover:bg-white/10 transition flex gap-3 items-center"
+           href="https://t.me/Yusubjonooff" target="_blank" rel="noreferrer">
+          <i class="fa-brands fa-telegram text-xl text-emerald-300"></i>
+          <div>
+            <div class="text-sm text-gray-400" data-i="tg">Telegram</div>
+            <div class="font-semibold">@Yusubjonooff</div>
+          </div>
+        </a>
+
+        <!-- Telegram channel -->
+        <a class="rounded-2xl bg-black/20 border border-white/10 p-4 hover:bg-white/10 transition flex gap-3 items-center"
+           href="https://t.me/Prostdee" target="_blank" rel="noreferrer">
+          <i class="fa-brands fa-telegram text-xl text-fuchsia-300"></i>
+          <div>
+            <div class="text-sm text-gray-400" data-i="tgc">Telegram kanal</div>
+            <div class="font-semibold">@Prostdee</div>
+          </div>
+        </a>
+
+        <!-- Instagram -->
+        <a class="rounded-2xl bg-black/20 border border-white/10 p-4 hover:bg-white/10 transition flex gap-3 items-center"
+           href="https://www.instagram.com/yusubjonooff?igsh=MW5wY2NzMXZkcWp6ZA==" target="_blank" rel="noreferrer">
+          <i class="fa-brands fa-instagram text-xl text-pink-300"></i>
+          <div>
+            <div class="text-sm text-gray-400" data-i="ig">Instagram</div>
+            <div class="font-semibold">@yusubjonooff</div>
+          </div>
+        </a>
+
+        <!-- Gmail -->
+        <a class="rounded-2xl bg-black/20 border border-white/10 p-4 hover:bg-white/10 transition flex gap-3 items-center"
+           href="mailto:sardorbekyusubjanov@gmail.com">
+          <i class="fa-solid fa-envelope text-xl text-sky-300"></i>
+          <div>
+            <div class="text-sm text-gray-400" data-i="em">Email</div>
+            <div class="font-semibold">sardorbekyusubjanov@gmail.com</div>
+          </div>
+        </a>
+      </div>
+
+      <!-- Phone -->
+      <div class="mt-3">
+        <a class="rounded-2xl bg-black/20 border border-white/10 p-4 hover:bg-white/10 transition flex gap-3 items-center"
+           href="tel:+998946666963">
+          <i class="fa-solid fa-phone text-xl text-amber-300"></i>
+          <div>
+            <div class="text-sm text-gray-400" data-i="ph">Telefon</div>
+            <div class="font-semibold">+998946666963</div>
+          </div>
+        </a>
+      </div>
+    </div>
+
+    <footer class="text-center text-xs text-gray-500 mt-8 pb-6">
+      © <span id="y"></span> null pro. <span data-i="rights">Barcha huquqlar himoyalangan.</span>
+    </footer>
+  </section>
+
+  <script>
+    // Reveal on scroll
+    const els = document.querySelectorAll(".reveal");
+    const io = new IntersectionObserver((entries)=>{
+      entries.forEach(e=>{ if(e.isIntersecting) e.target.classList.add("show"); });
+    }, { threshold: 0.12 });
+    els.forEach(el=>io.observe(el));
+    document.getElementById("y").textContent = new Date().getFullYear();
+
+    // Parallax orb + background
+    const orb = document.getElementById("orb");
+    const bgfx = document.getElementById("bgfx");
+    let mx=0, my=0, tx=0, ty=0;
+    window.addEventListener("mousemove", (e)=>{
+      mx = (e.clientX / window.innerWidth) - 0.5;
+      my = (e.clientY / window.innerHeight) - 0.5;
+    });
+    function tick(){
+      tx += (mx - tx) * 0.06;
+      ty += (my - ty) * 0.06;
+      if(orb) orb.style.transform = `translate3d(${tx*30}px, ${ty*22}px, 0)`;
+      if(bgfx) bgfx.style.transform = `translate3d(${tx*18}px, ${ty*14}px, 0)`;
+      requestAnimationFrame(tick);
+    }
+    tick();
+
+    // i18n (UZ + RU + EN + KO + TR + ZH)
+    const I18N = {
+      uz: {
+        nav_about:"About", nav_skills:"Skills", nav_projects:"Projects", nav_contact:"Contact",
+        hire:"Bog‘lanish",
+        badge:"Portfolio • IT • Tarmoqlar • Robototexnika",
+        hero_hi:"Salom, men",
+        hero_desc:"IT, tarmoqlar, mechatronics va robototexnika yo‘nalishida ishlayman. Amaliy web loyihalar va tizimlar yarataman.",
+        btn_projects:"Loyihalarni ko‘rish", btn_cv:"CV yuklab olish",
+        uzb:"Uzbekistan", open:"Ishga ochiq",
+        role:"IT • Networking • Robotics",
+        bio_title:"Bio", bio_text:"“IT, tarmoqlar, mechatronics va robototexnika…”",
+        stat_projects:"Projects", stat_years:"Years", stat_learning:"Learning",
+        about_title:"About",
+        about_text:"Men IT, kompyuter tarmoqlari, mechatronics va robototexnika yo‘nalishlarida amaliy loyihalar qilaman. Maqsadim — tez, zamonaviy va foydali tizimlar yaratish.",
+        skills_title:"Skills",
+        sk1:"Networking", sk1d:"TCP/IP, routing, firewall basics",
+        sk2:"Web", sk2d:"HTML, CSS, JS, GitHub Pages",
+        sk3:"Robotics", sk3d:"Sensors, automation, controllers",
+        sk4:"Tools", sk4d:"MATLAB, Python, Linux",
+        proj_title:"Projects", proj_hint:"3 ta loyiha",
+        tag_web:"Web App", tag_cv:"Computer Vision", tag_off:"Offline",
+        p1t:"null pro — Real-time chat", p1d:"Telegram uslubida chat, profil/rasm/bio, real-time.",
+        p2t:"Gesture Globe", p2d:"MediaPipe + Three.js, gesture-controlled 3D.",
+        p3t:"Offline Test Platform", p3d:"Random test, auto-check, natija.",
+        open_btn:"Open", open_btn2:"Open", open_btn3:"Open",
+        proj_note:"Project sahifalarini keyin to‘ldirasiz (project1/2/3.html).",
+        contact_title:"Contact", contact_sub:"Bog‘lanish uchun:",
+        tg:"Telegram", tgc:"Telegram kanal", ig:"Instagram", em:"Email",
+        ph:"Telefon",
+        rights:"Barcha huquqlar himoyalangan."
+      },
+      en: {
+        nav_about:"About", nav_skills:"Skills", nav_projects:"Projects", nav_contact:"Contact",
+        hire:"Hire / Contact",
+        badge:"Portfolio • IT • Networking • Robotics",
+        hero_hi:"Hi, I'm",
+        hero_desc:"I work in IT, networking, mechatronics and robotics. I build practical web projects and systems.",
+        btn_projects:"View Projects", btn_cv:"Download CV",
+        uzb:"Uzbekistan", open:"Open to work",
+        role:"IT • Networking • Robotics",
+        bio_title:"Bio", bio_text:"“IT, networking, mechatronics & robotics…”",
+        stat_projects:"Projects", stat_years:"Years", stat_learning:"Learning",
+        about_title:"About",
+        about_text:"I build practical projects in IT, networking, mechatronics and robotics. My goal is fast, modern and useful systems.",
+        skills_title:"Skills",
+        sk1:"Networking", sk1d:"TCP/IP, routing, firewall basics",
+        sk2:"Web", sk2d:"HTML, CSS, JS, GitHub Pages",
+        sk3:"Robotics", sk3d:"Sensors, automation, controllers",
+        sk4:"Tools", sk4d:"MATLAB, Python, Linux",
+        proj_title:"Projects", proj_hint:"3 projects",
+        tag_web:"Web App", tag_cv:"Computer Vision", tag_off:"Offline",
+        p1t:"null pro — Real-time chat", p1d:"Telegram-style chat, profile/avatar/bio, real-time.",
+        p2t:"Gesture Globe", p2d:"MediaPipe + Three.js, gesture-controlled 3D.",
+        p3t:"Offline Test Platform", p3d:"Random tests, auto-check, results.",
+        open_btn:"Open", open_btn2:"Open", open_btn3:"Open",
+        proj_note:"Fill project pages later (project1/2/3.html).",
+        contact_title:"Contact", contact_sub:"Reach me here:",
+        tg:"Telegram", tgc:"Telegram Channel", ig:"Instagram", em:"Email",
+        ph:"Phone",
+        rights:"All rights reserved."
+      },
+      ru: {
+        nav_about:"О себе", nav_skills:"Навыки", nav_projects:"Проекты", nav_contact:"Контакты",
+        hire:"Связаться",
+        badge:"Портфолио • IT • Сети • Робототехника",
+        hero_hi:"Привет, я",
+        hero_desc:"Работаю в IT, сетях, мехатронике и робототехнике. Делаю практические веб-проекты и системы.",
+        btn_projects:"Проекты", btn_cv:"Скачать CV",
+        uzb:"Узбекистан", open:"Открыт к работе",
+        role:"IT • Сети • Робототехника",
+        bio_title:"Bio", bio_text:"“IT, сети, мехатроника и робототехника…”",
+        stat_projects:"Проекты", stat_years:"Годы", stat_learning:"Обучение",
+        about_title:"О себе",
+        about_text:"Делаю практические проекты в IT, сетях, мехатронике и робототехнике. Цель — быстрые и современные системы.",
+        skills_title:"Навыки",
+        sk1:"Сети", sk1d:"TCP/IP, routing, основы firewall",
+        sk2:"Web", sk2d:"HTML, CSS, JS, GitHub Pages",
+        sk3:"Робототехника", sk3d:"Датчики, автоматизация, контроллеры",
+        sk4:"Инструменты", sk4d:"MATLAB, Python, Linux",
+        proj_title:"Проекты", proj_hint:"3 проекта",
+        tag_web:"Web App", tag_cv:"Computer Vision", tag_off:"Offline",
+        p1t:"null pro — Real-time chat", p1d:"Чат в стиле Telegram, профиль/аватар/био.",
+        p2t:"Gesture Globe", p2d:"MediaPipe + Three.js, управление жестами.",
+        p3t:"Offline Test Platform", p3d:"Рандом тесты, авто-проверка.",
+        open_btn:"Открыть", open_btn2:"Открыть", open_btn3:"Открыть",
+        proj_note:"Страницы проектов заполните позже (project1/2/3.html).",
+        contact_title:"Контакты", contact_sub:"Связаться:",
+        tg:"Telegram", tgc:"Telegram канал", ig:"Instagram", em:"Email",
+        ph:"Телефон",
+        rights:"Все права защищены."
+      },
+      ko: {
+        nav_about:"소개", nav_skills:"스킬", nav_projects:"프로젝트", nav_contact:"연락처",
+        hire:"문의하기",
+        badge:"포트폴리오 • IT • 네트워크 • 로보틱스",
+        hero_hi:"안녕하세요, 저는",
+        hero_desc:"IT/네트워크/메카트로닉스/로보틱스 분야에서 실용적인 웹 프로젝트와 시스템을 만듭니다.",
+        btn_projects:"프로젝트 보기", btn_cv:"CV 다운로드",
+        uzb:"우즈베키스탄", open:"구직 가능",
+        role:"IT • 네트워크 • 로보틱스",
+        bio_title:"Bio", bio_text:"“IT, networking, mechatronics & robotics…”",
+        stat_projects:"프로젝트", stat_years:"년", stat_learning:"학습",
+        about_title:"소개",
+        about_text:"IT/네트워크/메카트로닉스/로보틱스 실무 프로젝트를 진행하며 빠르고 현대적인 시스템을 만드는 것이 목표입니다.",
+        skills_title:"스킬",
+        sk1:"Networking", sk1d:"TCP/IP, routing, firewall basics",
+        sk2:"Web", sk2d:"HTML, CSS, JS, GitHub Pages",
+        sk3:"Robotics", sk3d:"Sensors, automation, controllers",
+        sk4:"Tools", sk4d:"MATLAB, Python, Linux",
+        proj_title:"프로젝트", proj_hint:"3개 프로젝트",
+        tag_web:"Web App", tag_cv:"Computer Vision", tag_off:"Offline",
+        p1t:"null pro — Real-time chat", p1d:"Telegram 스타일, 프로필/아바타/바이오.",
+        p2t:"Gesture Globe", p2d:"MediaPipe + Three.js, 제스처 제어.",
+        p3t:"Offline Test Platform", p3d:"랜덤 테스트, 자동 채점.",
+        open_btn:"열기", open_btn2:"열기", open_btn3:"열기",
+        proj_note:"프로젝트 페이지는 나중에 채우세요 (project1/2/3.html).",
+        contact_title:"연락처", contact_sub:"연락 방법:",
+        tg:"Telegram", tgc:"Telegram 채널", ig:"Instagram", em:"Email",
+        ph:"전화",
+        rights:"All rights reserved."
+      },
+      tr: {
+        nav_about:"Hakkımda", nav_skills:"Yetenekler", nav_projects:"Projeler", nav_contact:"İletişim",
+        hire:"İletişim",
+        badge:"Portföy • IT • Ağ • Robotik",
+        hero_hi:"Merhaba, ben",
+        hero_desc:"IT, ağlar, mekatronik ve robotik alanlarında pratik web projeleri ve sistemler geliştiriyorum.",
+        btn_projects:"Projeleri Gör", btn_cv:"CV İndir",
+        uzb:"Özbekistan", open:"Çalışmaya açığım",
+        role:"IT • Ağ • Robotik",
+        bio_title:"Bio", bio_text:"“IT, ağlar, mekatronik ve robotik…”",
+        stat_projects:"Projeler", stat_years:"Yıl", stat_learning:"Öğrenme",
+        about_title:"Hakkımda",
+        about_text:"IT, ağlar, mekatronik ve robotik alanlarında projeler yapıyorum. Hedefim hızlı ve modern sistemler üretmek.",
+        skills_title:"Yetenekler",
+        sk1:"Networking", sk1d:"TCP/IP, routing, firewall basics",
+        sk2:"Web", sk2d:"HTML, CSS, JS, GitHub Pages",
+        sk3:"Robotics", sk3d:"Sensors, automation, controllers",
+        sk4:"Tools", sk4d:"MATLAB, Python, Linux",
+        proj_title:"Projeler", proj_hint:"3 proje",
+        tag_web:"Web App", tag_cv:"Computer Vision", tag_off:"Offline",
+        p1t:"null pro — Real-time chat", p1d:"Telegram tarzı, profil/avat./bio.",
+        p2t:"Gesture Globe", p2d:"MediaPipe + Three.js, jest kontrolü.",
+        p3t:"Offline Test Platform", p3d:"Rastgele test, otomatik kontrol.",
+        open_btn:"Aç", open_btn2:"Aç", open_btn3:"Aç",
+        proj_note:"Proje sayfalarını sonra doldurun (project1/2/3.html).",
+        contact_title:"İletişim", contact_sub:"Bana ulaşın:",
+        tg:"Telegram", tgc:"Telegram Kanal", ig:"Instagram", em:"Email",
+        ph:"Telefon",
+        rights:"Tüm hakları saklıdır."
+      },
+      zh: {
+        nav_about:"关于我", nav_skills:"技能", nav_projects:"项目", nav_contact:"联系",
+        hire:"联系我",
+        badge:"作品集 • IT • 网络 • 机器人",
+        hero_hi:"你好，我是",
+        hero_desc:"我从事 IT、网络、机电一体化与机器人方向，开发实用的网站项目与系统。",
+        btn_projects:"查看项目", btn_cv:"下载简历",
+        uzb:"乌兹别克斯坦", open:"可接受工作",
+        role:"IT • 网络 • 机器人",
+        bio_title:"Bio", bio_text:"“IT、网络、机电一体化与机器人…”",
+        stat_projects:"项目", stat_years:"年", stat_learning:"学习",
+        about_title:"关于我",
+        about_text:"我做 IT/网络/机电一体化/机器人方向的实践项目，目标是快速、现代、实用的系统。",
+        skills_title:"技能",
+        sk1:"网络", sk1d:"TCP/IP、路由、防火墙基础",
+        sk2:"Web", sk2d:"HTML、CSS、JS、GitHub Pages",
+        sk3:"机器人", sk3d:"传感器、自动化、控制器",
+        sk4:"工具", sk4d:"MATLAB、Python、Linux",
+        proj_title:"项目", proj_hint:"3 个项目",
+        tag_web:"Web 应用", tag_cv:"计算机视觉", tag_off:"离线",
+        p1t:"null pro — 实时聊天", p1d:"Telegram 风格界面，头像/简介。",
+        p2t:"Gesture Globe", p2d:"MediaPipe + Three.js，手势控制。",
+        p3t:"Offline Test Platform", p3d:"随机题、自动判分。",
+        open_btn:"打开", open_btn2:"打开", open_btn3:"打开",
+        proj_note:"项目页面以后再完善 (project1/2/3.html)。",
+        contact_title:"联系", contact_sub:"联系方式：",
+        tg:"Telegram", tgc:"Telegram 频道", ig:"Instagram", em:"邮箱",
+        ph:"电话",
+        rights:"保留所有权利。"
+      }
+    };
+
+    function applyLang(lang){
+      const dict = I18N[lang] || I18N.uz;
+      document.querySelectorAll("[data-i]").forEach(el=>{
+        const key = el.getAttribute("data-i");
+        if(dict[key]) el.textContent = dict[key];
+      });
+      document.documentElement.lang = lang;
+      localStorage.setItem("lang", lang);
+    }
+    const sel = document.getElementById("lang");
+    const saved = localStorage.getItem("lang") || "uz";
+    sel.value = saved;
+    applyLang(saved);
+    sel.addEventListener("change", ()=> applyLang(sel.value));
+  </script>
+</body>
+</html>
